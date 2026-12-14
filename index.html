@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบทดสอบวิชาการ: ระบบปฏิบัติการ & VMware Workstation Pro 17 (60 ข้อ)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    code, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .svg-container svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    /* Custom scrollbar for question palette */
+    .palette-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .palette-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .palette-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-slate-700">
+      <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+      </svg>
+      <span id="toast-msg" class="text-sm font-medium">คัดลอกลิงก์แชร์ข้อสอบเรียบร้อยแล้ว</span>
+    </div>
+  </div>
+
+  <!-- Confirm Submit Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 text-amber-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">ยืนยันการส่งข้อสอบ</h3>
+      </div>
+      <p id="confirm-modal-text" class="text-slate-600 text-sm leading-relaxed mb-6">
+        คุณต้องการส่งคำตอบทั้งหมดและดูผลคะแนนใช่หรือไม่?
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition">
+          กลับไปทำต่อ
+        </button>
+        <button onclick="finalizeExam()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-sm">
+          ยืนยันส่งข้อสอบ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+          OS
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ระบบทดสอบออนไลน์: ระบบปฏิบัติการ & VMware 17</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">แบบทดสอบปรนัย 5 ตัวเลือก จำนวน 60 ข้อ พร้อมเฉลยวิเคราะห์</p>
+        </div>
+      </div>
+      <button onclick="copyShareLink()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition border border-slate-200">
+        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+        </svg>
+        <span>คัดลอกลิงก์แชร์ข้อสอบ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== 1. START SCREEN ==================== -->
+    <section id="start-screen" class="max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-600 px-6 py-8 sm:px-10 text-white">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide mb-3">
+            COMPUTER SCIENCE & OPERATING SYSTEMS ASSESSMENT
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold mb-2">แบบทดสอบวัดความรู้ระบบปฏิบัติการและการจำลองเครื่องเสมือน</h2>
+          <p class="text-indigo-100 text-sm sm:text-base">
+            ครอบคลุมความรู้พื้นฐานระบบคอมพิวเตอร์และ OS การจัดการไฟล์ และการใช้งาน VMware Workstation Pro 17 (Build 20800274)
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-10 space-y-6">
+          <!-- Blueprint Overview -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-indigo-600 uppercase mb-1">ส่วนที่ 1 (ข้อ 1–20)</div>
+              <div class="font-semibold text-slate-900 text-sm">ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และ OS</div>
+              <div class="text-xs text-slate-500 mt-1">20 ข้อ • ประเภท, รูปแบบ, วิวัฒนาการ, หน้าที่ 8 ประการ</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-emerald-600 uppercase mb-1">ส่วนที่ 2 (ข้อ 21–40)</div>
+              <div class="font-semibold text-slate-900 text-sm">การจัดการเกี่ยวกับไฟล์ (File Management)</div>
+              <div class="text-xs text-slate-500 mt-1">20 ข้อ • System Call, โครงสร้าง, การเข้าถึง, สารบบ, สิทธิ์</div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-bold text-amber-600 uppercase mb-1">ส่วนที่ 3 (ข้อ 41–60)</div>
+              <div class="font-semibold text-slate-900 text-sm">VMware Workstation Pro 17.0.0</div>
+              <div class="text-xs text-slate-500 mt-1">20 ข้อ • คำสั่งลัด, ภาพ UI/ไอคอน, Network, Snapshot, vTPM</div>
+            </div>
+          </div>
+
+          <!-- Name Input -->
+          <div>
+            <label for="examinee-name" class="block text-sm font-bold text-slate-800 mb-2">
+              ชื่อ-นามสกุล หรือ รหัสนักศึกษาผู้เข้าสอบ
+            </label>
+            <input
+              type="text"
+              id="examinee-name"
+              placeholder="กรอกชื่อของคุณ เช่น นายพลกฤต ราชสีห์ (660112345)"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-slate-900 transition"
+            />
+          </div>
+
+          <!-- Mode Selection -->
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-2">เลือกรูปแบบการทำข้อสอบ</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="cursor-pointer relative">
+                <input type="radio" name="exam-mode" value="practice" checked class="peer sr-only" />
+                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/50 hover:bg-slate-50 transition h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-slate-900">โหมดฝึกฝน (Practice Mode)</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-emerald-100 text-emerald-700">เฉลยทันที</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    เมื่อเลือกคำตอบในแต่ละข้อ ระบบจะแสดงผลถูก-ผิดพร้อมคำอธิบายทางวิชาการทันที เหมาะสำหรับการทบทวนความรู้
+                  </p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer relative">
+                <input type="radio" name="exam-mode" value="exam" class="peer sr-only" />
+                <div class="p-4 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/50 hover:bg-slate-50 transition h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-slate-900">โหมดสอบจริง (Exam Mode)</span>
+                    <span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-indigo-100 text-indigo-700">ประเมินผลรวม</span>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    ทำข้อสอบต่อเนื่องทั้ง 60 ข้อ สามารถข้ามไปมาและแก้ไขคำตอบได้ตลอดเวลา แล้วกดส่งข้อสอบเพื่อตรวจคะแนนรวม
+                  </p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Start Buttons -->
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <button onclick="startExam()" class="flex-1 py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+              <span>เริ่มทำข้อสอบ (60 ข้อ)</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+              </svg>
+            </button>
+            <button onclick="copyShareLink()" class="py-3.5 px-5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+              <span>คัดลอกลิงก์แชร์ข้อสอบ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. EXAM SCREEN ==================== -->
+    <section id="exam-screen" class="hidden space-y-5">
+      <!-- Status & Progress Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <span id="display-name" class="font-bold text-slate-900 text-sm sm:text-base">ผู้เข้าสอบ</span>
+            <span id="display-mode-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
+              โหมดฝึกฝน
+            </span>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="text-xs sm:text-sm font-semibold text-slate-600">
+              ตอบแล้ว <span id="answered-count" class="text-indigo-600 font-bold">0</span> / 60 ข้อ
+            </span>
+            <button onclick="requestSubmitExam()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              ส่งข้อสอบ
+            </button>
+          </div>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+          <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Main Grid: Question Card + Navigator Palette -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Question Content -->
+        <div class="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-8 shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+            <span id="q-category" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+              ส่วนที่ 1: บทที่ 1
+            </span>
+            <span id="q-number-label" class="text-sm font-bold text-indigo-600">
+              ข้อที่ 1 จาก 60
+            </span>
+          </div>
+
+          <!-- Question Text -->
+          <h3 id="q-text" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-5">
+            กำลังโหลดโจทย์...
+          </h3>
+
+          <!-- Optional SVG Container -->
+          <div id="q-svg-wrapper" class="hidden mb-6 p-4 rounded-xl bg-slate-900/5 border border-slate-200">
+            <div id="q-svg-content" class="svg-container"></div>
+            <p class="text-center text-xs text-slate-500 mt-2">ภาพจำลองหน้าจอ / ไอคอนประกอบโจทย์ VMware Workstation Pro 17</p>
+          </div>
+
+          <!-- Choices Container -->
+          <div id="choices-container" class="space-y-3"></div>
+
+          <!-- Practice Mode Immediate Explanation -->
+          <div id="practice-feedback" class="hidden mt-6 p-4 sm:p-5 rounded-xl border">
+            <div class="flex items-center gap-2 font-bold text-sm mb-1.5" id="feedback-header"></div>
+            <p class="text-sm text-slate-700 leading-relaxed" id="feedback-explanation"></p>
+          </div>
+
+          <!-- Bottom Navigation -->
+          <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              ← ข้อก่อนหน้า
+            </button>
+            <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+              ข้อถัดไป →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Question Navigator (1-60) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-slate-900 text-sm">แผนผังข้อสอบ (1–60)</h4>
+            <span class="text-xs text-slate-500">คลิกเลขข้อเพื่อข้าม</span>
+          </div>
+
+          <div id="question-palette" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-6 gap-1.5 max-h-80 overflow-y-auto palette-scroll p-1"></div>
+
+          <!-- Legend -->
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-indigo-600 inline-block"></span>
+              <span id="legend-answered">ตอบแล้ว</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+              <span>ยังไม่ตอบ</span>
+            </div>
+            <div id="legend-practice-extra" class="col-span-2 hidden flex items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span>
+                <span>ตอบถูก</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span>
+                <span>ตอบผิด</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="requestSubmitExam()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+            ส่งข้อสอบและสรุปผลคะแนน
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. RESULT SCREEN ==================== -->
+    <section id="result-screen" class="hidden space-y-6">
+      <!-- Score Hero Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-6 py-8 sm:px-10 text-white flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold mb-2">
+              ผลการประเมินผลสัมฤทธิ์ทางการเรียน
+            </span>
+            <h2 id="res-name" class="text-2xl sm:text-3xl font-bold mb-1">ผู้เข้าสอบ</h2>
+            <p id="res-grade-msg" class="text-slate-300 text-sm sm:text-base">สรุปผลคะแนนสอบทั้ง 3 หมวดวิชา</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-8 py-5 text-center shrink-0">
+            <div class="text-xs uppercase tracking-wider text-indigo-200 font-semibold mb-1">คะแนนรวมทั้งหมด</div>
+            <div class="text-4xl sm:text-5xl font-extrabold text-white">
+              <span id="res-total-score">0</span><span class="text-xl text-slate-300 font-medium"> / 60</span>
+            </div>
+            <div id="res-percent" class="text-sm font-bold text-emerald-400 mt-1">คิดเป็น 0.00%</div>
+          </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="p-6 sm:p-8">
+          <h3 class="text-base font-bold text-slate-900 mb-4">คะแนนแยกตามโครงสร้างเนื้อหา (Test Blueprint)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="category-breakdown"></div>
+
+          <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap gap-3">
+            <button onclick="resetToStart()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+              ทำข้อสอบใหม่อีกครั้ง
+            </button>
+            <button onclick="copyShareLink()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+              คัดลอกลิงก์แชร์ให้เพื่อน
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full 60-Question Review Table / List -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">ทบทวนเฉลยละเอียดรายข้อ (ครบทั้ง 60 ข้อ)</h3>
+            <p class="text-xs text-slate-500">ตรวจสอบคำตอบที่เลือก เฉลยที่ถูกต้อง และคำอธิบายทางวิชาการ</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="review-filters">
+            <button onclick="filterReview('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">ทั้งหมด (60)</button>
+            <button onclick="filterReview('correct')" data-filter="correct" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">ตอบถูก</button>
+            <button onclick="filterReview('wrong')" data-filter="wrong" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">ตอบผิด</button>
+            <button onclick="filterReview('unanswered')" data-filter="unanswered" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">ไม่ได้ตอบ</button>
+          </div>
+        </div>
+
+        <div id="review-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      ระบบคลังข้อสอบวิชาการออนไลน์ • วิทยาการคอมพิวเตอร์ ระบบปฏิบัติการ และ VMware Workstation Pro 17 (Build 20800274)
+    </div>
+  </footer>
+
+  <!-- ==================== EXAM DATA & APPLICATION LOGIC ==================== -->
+  <script>
+    const choiceLabels = ["ก.", "ข.", "ค.", "ง.", "จ."];
+
+    const examData = [
+      // ==================== ส่วนที่ 1: บทที่ 1 ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ (ข้อ 1–20) ====================
+      {
+        id: 1,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ธนาคารพาณิชย์ขนาดใหญ่ต้องการเครื่องคอมพิวเตอร์ที่สามารถรองรับธุรกรรมทางการเงินออนไลน์ของลูกค้าหลายล้านคนพร้อมกันได้ตลอด 24 ชั่วโมงโดยเน้นเสถียรภาพและการจัดการ I/O ปริมาณมหาศาล ควรเลือกใช้คอมพิวเตอร์ประเภทใดจึงจะเหมาะสมที่สุด?",
+        options: [
+          "Supercomputer เพราะมีความเร็วในการคำนวณเลขทศนิยมสูงที่สุดในโลก",
+          "Minicomputer เพราะออกแบบมาเพื่อรองรับผู้ใช้ระดับองค์กรขนาดใหญ่โดยเฉพาะ",
+          "Mainframe Computer เพราะเน้นการประมวลผลธุรกรรมจำนวนมากพร้อมกันอย่างมีเสถียรภาพ",
+          "Microcomputer แบบ Workstation เพราะใช้หน่วยประมวลผลตระกูล x64 ความเร็วสูง",
+          "Embedded Computer เพราะทำงานเฉพาะด้านได้อย่างต่อเนื่องโดยไม่ต้องหยุดพัก"
+        ],
+        answer: 2,
+        explanation: "Mainframe Computer ถูกออกแบบมาเพื่อรองรับการประมวลผลข้อมูลและธุรกรรมจำนวนมหาศาล (Transaction Processing) ของผู้ใช้พร้อมกันหลายพันถึงหลายล้านคนในองค์กรขนาดใหญ่ เช่น ธนาคารหรือสายการบิน ส่วน Supercomputer จะเน้นการคำนวณทางวิทยาศาสตร์ที่ซับซ้อน"
+      },
+      {
+        id: 2,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ข้อใดอธิบายความแตกต่างระหว่าง Minicomputer (Midrange Computer) และ Microcomputer ได้ถูกต้องตามหลักการจำแนกประเภทเครื่องคอมพิวเตอร์?",
+        options: [
+          "Minicomputer รองรับการทำงานแบบหลายผู้ใช้พร้อมกันในระดับแผนกหรือโรงงาน ส่วน Microcomputer ใช้ไมโครโพรเซสเซอร์เป็นแกนหลักสำหรับผู้ใช้ส่วนบุคคล",
+          "Minicomputer มีขนาดเล็กกว่า Microcomputer และนิยมใช้ในสมาร์ตโฟนและแท็บเล็ตยุคปัจจุบัน",
+          "Minicomputer ใช้สถาปัตยกรรมแบบหลอดสุญญากาศทั้งหมด ส่วน Microcomputer ใช้แผงวงจรรวมความจุสูง",
+          "Minicomputer ไม่จำเป็นต้องติดตั้งระบบปฏิบัติการ ส่วน Microcomputer ต้องใช้ระบบปฏิบัติการเครือข่ายเท่านั้น",
+          "Minicomputer ประมวลผลได้เร็วกว่า Supercomputer ในงานพยากรณ์อากาศและจำลองนิวเคลียร์"
+        ],
+        answer: 0,
+        explanation: "Minicomputer (เครื่องระดับกลาง) มีสมรรถนะอยู่ระหว่าง Mainframe และ Microcomputer รองรับการเชื่อมต่อเทอร์มินัลของผู้ใช้หลายคนในระดับแผนกหรือระบบควบคุมโรงงาน ขณะที่ Microcomputer ใช้ชิปไมโครโพรเซสเซอร์และออกแบบมาสำหรับการใช้งานส่วนบุคคล"
+      },
+      {
+        id: 3,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ในระบบประมวลผลแบบกลุ่ม (Batch System) ยุคดั้งเดิม ปัญหาสำคัญที่ทำให้ประสิทธิภาพการใช้หน่วยประมวลผลกลาง (CPU Utilization) ต่ำมากคือสาเหตุใด และระบบใดถูกนำมาใช้แก้ปัญหานี้โดยตรง?",
+        options: [
+          "CPU ทำงานเร็วเกินไปจนเกิดความร้อนสะสม แก้ไขด้วยระบบ Handheld System",
+          "ผู้ใช้แย่งกันป้อนคำสั่งผ่านแป้นพิมพ์พร้อมกัน แก้ไขด้วยระบบ Single-User System",
+          "หน่วยความจำหลักมีขนาดใหญ่เกินความจำเป็น แก้ไขด้วยระบบ Embedded System",
+          "เครือข่ายอินเทอร์เน็ตมีความหน่วงสูง แก้ไขด้วยระบบ Distributed System",
+          "CPU ต้องหยุดรอการทำงานของอุปกรณ์ I/O ที่ช้ากว่ามาก แก้ไขด้วยระบบ Multiprogramming"
+        ],
+        answer: 4,
+        explanation: "ในระบบ Batch แบบงานเดียว เมื่อโปรแกรมต้องรออุปกรณ์รับ-ส่งข้อมูล (I/O) ซีพียูจะตกอยู่ในสถานะว่างงาน (Idle) ระบบ Multiprogramming จึงถูกพัฒนาขึ้นเพื่อนำหลายงานมาพักในหน่วยความจำหลักและสลับให้ซีพียูทำงานอื่นทันทีที่งานปัจจุบันรอ I/O"
+      },
+      {
+        id: 4,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ระบบปฏิบัติการที่แบ่งเวลาการทำงานของซีพียูออกเป็นช่วงเวลาสั้น ๆ เท่า ๆ กัน (Time Slice) เพื่อสลับให้บริการผู้ใช้หลายคนผ่านเครื่องเทอร์มินัลได้อย่างรวดเร็วเสมือนทุกคนครอบครองเครื่องอยู่เพียงผู้เดียว จัดเป็นการทำงานรูปแบบใด?",
+        options: [
+          "ระบบประมวลผลแบบกลุ่ม (Batch Processing System)",
+          "ระบบแบ่งเวลา (Time-Sharing System หรือ Multitasking)",
+          "ระบบฝังตัวแบบแข็ง (Hard Real-Time Embedded System)",
+          "ระบบคลัสเตอร์แบบอสมมาตร (Asymmetric Clustered System)",
+          "ระบบประมวลผลเดี่ยว (Single-Stream Processing System)"
+        ],
+        answer: 1,
+        explanation: "Time-Sharing System (หรือ Multitasking) เป็นการขยายแนวคิดของ Multiprogramming โดยให้ซีพียูสลับการทำงานระหว่างโปรเซสต่าง ๆ ด้วยความถี่สูงมาก ทำให้ผู้ใช้สามารถโต้ตอบ (Interactive) กับโปรแกรมได้แบบทันทีทันใด"
+      },
+      {
+        id: 5,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "สถาปัตยกรรมระบบหลายหน่วยประมวลผลแบบสมมาตร (Symmetric Multiprocessing: SMP) มีลักษณะการทำงานแตกต่างจากแบบอสมมาตร (Asymmetric Multiprocessing) อย่างไร?",
+        options: [
+          "SMP กำหนดให้ซีพียูตัวหลักเพียงตัวเดียวทำหน้าที่ควบคุมระบบ ส่วนตัวที่เหลือรอรับคำสั่งเท่านั้น",
+          "SMP แยกหน่วยความจำหลักออกจากกันอย่างเด็ดขาดและสื่อสารผ่านสายแลนความเร็วต่ำ",
+          "SMP ใช้ระบบปฏิบัติการคนละชนิดกันในซีพียูแต่ละคอร์เพื่อลดความซ้ำซ้อนของเคอร์เนล",
+          "SMP ให้ซีพียูทุกตัวทำงานภายใต้สำเนาระบบปฏิบัติการเดียวกันอย่างเท่าเทียมและแชร์หน่วยความจำร่วมกัน",
+          "SMP สามารถทำงานได้เฉพาะในโหมดประมวลผลแบบกลุ่มที่ไม่มีการโต้ตอบกับผู้ใช้"
+        ],
+        answer: 3,
+        explanation: "ในระบบ SMP ซีพียูทุกตัวมีสถานะเท่าเทียมกัน (Peer) ไม่มีตัวใดเป็น Master หรือ Slave แต่ละตัวรันสำเนาระบบปฏิบัติการเดียวกันและเข้าถึงหน่วยความจำหลักรวมถึงอุปกรณ์ I/O ร่วมกันได้"
+      },
+      {
+        id: 6,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "หากบริษัทข้ามชาติต้องการเชื่อมโยงระบบคอมพิวเตอร์แบบกระจาย (Distributed System) ระหว่างสำนักงานใหญ่ในกรุงเทพฯ กับสาขาในโตเกียวและลอนดอน เพื่อแลกเปลี่ยนข้อมูลและกระจายภาระการประมวลผล โครงสร้างพื้นฐานเครือข่ายระดับใดจำเป็นต้องนำมาใช้?",
+        options: [
+          "เครือข่ายส่วนบุคคล (PAN) ที่เชื่อมต่อผ่านบลูทูธระยะใกล้",
+          "เครือข่ายเฉพาะที่ (LAN) ภายในอาคารสำนักงานเดียวกัน",
+          "เครือข่ายระดับเมือง (MAN) ที่ครอบคลุมพื้นที่ในเขตเทศบาล",
+          "เครือข่ายบริเวณกว้าง (WAN) ที่เชื่อมโยงข้ามประเทศและทวีป",
+          "บัสเชื่อมต่อภายใน (Internal System Bus) บนเมนบอร์ด"
+        ],
+        answer: 3,
+        explanation: "ระบบแบบกระจาย (Distributed Systems) อาศัยเครือข่ายสื่อสารในการเชื่อมโยงโหนดอิสระเข้าด้วยกัน โดยหากเป็นการเชื่อมโยงข้ามเมือง ข้ามประเทศ หรือข้ามทวีป จะจัดอยู่ในระดับเครือข่ายบริเวณกว้าง (Wide Area Network: WAN)"
+      },
+      {
+        id: 7,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ข้อใดกล่าวถูกต้องเกี่ยวกับรูปแบบการทำงานแบบลูกข่าย/แม่ข่าย (Client/Server System)?",
+        options: [
+          "เครื่อง Server ทำหน้าที่คอยรับฟังคำร้องขอและให้บริการทรัพยากรหรือข้อมูลแก่เครื่อง Client ผ่านเครือข่าย",
+          "เครื่อง Client ทำหน้าที่จัดเก็บฐานข้อมูลส่วนกลางและควบคุมสิทธิ์ความปลอดภัยของเครื่อง Server ทั้งหมด",
+          "เครื่อง Client และ Server ต้องติดตั้งฮาร์ดแวร์และระบบปฏิบัติการรุ่นเดียวกันเท่านั้นจึงจะสื่อสารกันได้",
+          "ระบบ Client/Server ไม่สามารถทำงานร่วมกับโปรโตคอลเครือข่าย TCP/IP ในระบบอินเทอร์เน็ตได้",
+          "เครื่อง Server จะเริ่มประมวลผลได้ก็ต่อเมื่อเครื่อง Client ทุกเครื่องในเครือข่ายปิดการทำงานลง"
+        ],
+        answer: 0,
+        explanation: "ในสถาปัตยกรรม Client/Server เครื่อง Server (ทั้งแบบ Compute-Server และ File-Server) จะทำหน้าที่จัดเตรียมบริการและตอบสนองต่อคำร้องขอ (Request) ที่ส่งมาจากเครื่องลูกข่าย (Client)"
+      },
+      {
+        id: 8,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "วัตถุประสงค์หลักของการออกแบบระบบคลัสเตอร์ (Clustered Systems) ที่นำเครื่องคอมพิวเตอร์หลายเครื่องมาเชื่อมโยงเข้ากับพื้นที่จัดเก็บข้อมูลส่วนกลาง (Storage Area Network) ร่วมกันคือข้อใด?",
+        options: [
+          "เพื่อลดขนาดตัวเครื่องให้พกพาใส่กระเป๋าเสื้อได้สะดวกยิ่งขึ้น",
+          "เพื่อบังคับให้ผู้ใช้ทำงานได้ทีละคนตามลำดับคิวบัตรเจาะรู",
+          "เพื่อสร้างความพร้อมใช้งานสูง (High Availability) หากเครื่องใดขัดข้องเครื่องอื่นจะรับช่วงต่อได้ทันที",
+          "เพื่อยกเลิกการใช้ระบบปฏิบัติการและให้แอปพลิเคชันสั่งงานฮาร์ดแวร์โดยตรง",
+          "เพื่อแปลงสัญญาณอนาล็อกให้เป็นดิจิทัลในอุปกรณ์เครื่องใช้ไฟฟ้าในบ้าน"
+        ],
+        answer: 2,
+        explanation: "Clustered Systems รวมกลุ่มเครื่องคอมพิวเตอร์อิสระให้ทำงานเสมือนเป็นระบบเดียวกันโดยแชร์สตอเรจร่วมกัน จุดเด่นสำคัญคือ High Availability (ความพร้อมใช้งานสูง) และความสามารถในการประมวลผลแบบขนาน"
+      },
+      {
+        id: 9,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ระบบควบคุมถุงลมนิรภัยในรถยนต์และระบบควบคุมหุ่นยนต์ผ่าตัดทางการแพทย์ ต้องใช้ระบบปฏิบัติการแบบเวลาจริงประเภทใด และเพราะเหตุใด?",
+        options: [
+          "Soft Real-Time เพราะสามารถเลื่อนเวลาตอบสนองออกไปได้ 2–3 วินาทีโดยไม่เกิดอันตราย",
+          "Batch Real-Time เพราะต้องรวบรวมข้อมูลเซ็นเซอร์ให้ครบ 1 ชั่วโมงก่อนประมวลผล",
+          "Desktop Real-Time เพราะเน้นความสวยงามของส่วนติดต่อผู้ใช้แบบกราฟิกเป็นหลัก",
+          "Network Real-Time เพราะต้องส่งข้อมูลไปประมวลผลบนคลาวด์ต่างประเทศก่อนสั่งงาน",
+          "Hard Real-Time เพราะต้องรับประกันว่างานวิกฤตจะเสร็จสมบูรณ์ภายในกรอบเวลาที่กำหนดอย่างเคร่งครัด"
+        ],
+        answer: 4,
+        explanation: "ระบบ Hard Real-Time มีข้อกำหนดด้านเวลา (Deadline) ที่เคร่งครัดเด็ดขาด หากทำงานล่าช้าแม้เพียงเสี้ยววินาทีอาจก่อให้เกิดความเสียหายร้ายแรงต่อชีวิตหรือทรัพย์สิน ต่างจาก Soft Real-Time (เช่น งานมัลติมีเดีย) ที่ยอมรับความล่าช้าได้เล็กน้อย"
+      },
+      {
+        id: 10,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ข้อใดเป็นข้อจำกัดสำคัญที่สุดที่นักพัฒนาระบบปฏิบัติการสำหรับอุปกรณ์พกพา (Handheld Systems) เช่น สมาร์ตโฟนและแท็บเล็ต ต้องคำนึงถึงมากกว่าคอมพิวเตอร์ตั้งโต๊ะ?",
+        options: [
+          "การรองรับการเชื่อมต่อกับเครื่องอ่านบัตรเจาะรูและเทปแม่เหล็กขนาดใหญ่",
+          "ขนาดหน่วยความจำหลักที่จำกัด ความเร็วโปรเซสเซอร์ และการบริหารจัดการพลังงานแบตเตอรี่",
+          "การไม่มีหน้าจอแสดงผลและไม่สามารถรับคำสั่งจากการสัมผัสของมนุษย์ได้",
+          "การบังคับให้เขียนโปรแกรมด้วยภาษาเครื่อง (Machine Language) เท่านั้น",
+          "การต้องใช้ระบบระบายความร้อนด้วยน้ำตลอดเวลาที่เปิดใช้งาน"
+        ],
+        answer: 1,
+        explanation: "อุปกรณ์ Handheld Systems มีข้อจำกัดทางกายภาพทั้งขนาดตัวเครื่องและความจุแบตเตอรี่ ทำให้ระบบปฏิบัติการต้องบริหารจัดการหน่วยความจำ (RAM) ซีพียู และการใช้พลังงานอย่างมีประสิทธิภาพสูงสุด"
+      },
+      {
+        id: 11,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "เมื่อแบ่งประเภทระบบปฏิบัติการตามวัตถุประสงค์การใช้งาน ระบบปฏิบัติการที่ติดตั้งฝังอยู่ในชิปหน่วยความจำ ROM ของเครื่องซักผ้าอัจฉริยะ เร้าเตอร์ Wi-Fi และระบบควบคุมเครื่องยนต์ จัดอยู่ในประเภทใด?",
+        options: [
+          "Stand-alone Operating System",
+          "Network Connection Operating System",
+          "Mainframe Batch Operating System",
+          "Clustered Server Operating System",
+          "Embedded Operating System"
+        ],
+        answer: 4,
+        explanation: "Embedded Operating System (ระบบปฏิบัติการแบบฝังตัว) ถูกออกแบบมาให้ทำงานเฉพาะทางภายในอุปกรณ์อิเล็กทรอนิกส์หรือเครื่องใช้ไฟฟ้า มีขนาดกะทัดรัด ใช้ทรัพยากรน้อย และมีความเสถียรสูง"
+      },
+      {
+        id: 12,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ระบบปฏิบัติการ MS-DOS ในยุคแรก กับระบบปฏิบัติการ Linux Server ที่เปิดให้บริการเว็บและฐานข้อมูลแก่นักศึกษาพร้อมกันทั้งมหาวิทยาลัย จัดอยู่ในกลุ่มลักษณะการใช้งานใดตามลำดับ?",
+        options: [
+          "Multi-User / Single-Tasking และ Single-User / Single-Tasking",
+          "Single-User / Multitasking และ Single-User / Single-Tasking",
+          "Single-User / Single-Tasking และ Multi-User / Multitasking",
+          "Multi-User / Multitasking และ Single-User / Single-Tasking",
+          "Single-User / Single-Tasking และ Single-User / Single-Tasking"
+        ],
+        answer: 2,
+        explanation: "MS-DOS ออกแบบให้ผู้ใช้ 1 คนทำงานได้ทีละ 1 โปรแกรม (Single-User / Single-Tasking) ส่วน Linux Server ออกแบบให้ผู้ใช้หลายร้อยคนล็อกอินเข้ามาใช้งานและรันหลายโปรเซสพร้อมกันได้ (Multi-User / Multitasking)"
+      },
+      {
+        id: 13,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "เหตุใดองค์กรที่ต้องการใช้งานฐานข้อมูลขนาดใหญ่ซึ่งต้องจองพื้นที่หน่วยความจำหลัก (RAM) มากกว่า 16 GB จึงจำเป็นต้องเลือกใช้ระบบปฏิบัติการที่รองรับสถาปัตยกรรมแบบ 64-bit (x64/ARM64) แทนแบบ 32-bit (x86)?",
+        options: [
+          "เพราะสถาปัตยกรรม 32-bit อ้างอิงตำแหน่งหน่วยความจำสูงสุดได้เพียง 4 GB เท่านั้น",
+          "เพราะสถาปัตยกรรม 32-bit ไม่สามารถเชื่อมต่อกับจอภาพความละเอียดระดับ HD ได้",
+          "เพราะสถาปัตยกรรม 64-bit ไม่จำเป็นต้องใช้ฮาร์ดดิสก์ในการจัดเก็บไฟล์ข้อมูล",
+          "เพราะสถาปัตยกรรม 32-bit รองรับการทำงานเฉพาะบนเครื่อง Supercomputer เท่านั้น",
+          "เพราะสถาปัตยกรรม 64-bit ทำให้ซีพียูทำงานโดยไม่ต้องใช้ชุดคำสั่งทางคณิตศาสตร์"
+        ],
+        answer: 0,
+        explanation: "ข้อจำกัดทางคณิตศาสตร์ของสถาปัตยกรรม 32-bit ($2^{32}$ ไบต์) ทำให้อ้างอิงแอดเดรสหน่วยความจำหลักได้สูงสุดเพียง 4 GB ในขณะที่ระบบ 64-bit ($2^{64}$ ไบต์) รองรับการอ้างอิงหน่วยความจำขนาดมหาศาลได้อย่างเต็มประสิทธิภาพ"
+      },
+      {
+        id: 14,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "สภาพแวดล้อมการทำงานของเครื่องคอมพิวเตอร์ในยุคเริ่มต้น (ทศวรรษ 1940 เช่น เครื่อง ENIAC) มีลักษณะอย่างไร?",
+        options: [
+          "ยังไม่มีระบบปฏิบัติการ ผู้ใช้งานต้องควบคุมการทำงานของฮาร์ดแวร์โดยตรงผ่านแผงสวิตช์และสายเชื่อมต่อ",
+          "มีระบบปฏิบัติการแบบกราฟิก (GUI) และรองรับการสั่งงานด้วยเมาส์ไร้สายอย่างสมบูรณ์",
+          "ใช้ระบบประมวลผลแบบคลาวด์และเชื่อมต่อเครือข่ายอินเทอร์เน็ตความเร็วสูงทั่วโลก",
+          "มีระบบแบ่งเวลา Time-Sharing ที่ให้ผู้ใช้งาน 1,000 คนล็อกอินพร้อมกันผ่านเทอร์มินัล",
+          "ใช้ไมโครโพรเซสเซอร์ขนาดเล็กและระบบปฏิบัติการแบบฝังตัวในอุปกรณ์พกพา"
+        ],
+        answer: 0,
+        explanation: "ในยุคเริ่มต้น (1940s) เครื่องคอมพิวเตอร์ใช้หลอดสุญญากาศและยังไม่มีระบบปฏิบัติการ โปรแกรมเมอร์ต้องป้อนชุดคำสั่งภาษาเครื่องและควบคุมการประมวลผลผ่านแผงสวิตช์และสายเสียบวงจรด้วยตนเอง"
+      },
+      {
+        id: 15,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "นวัตกรรมสำคัญที่เกิดขึ้นในวิวัฒนาการของระบบปฏิบัติการช่วงยุคที่ 2 ถึงยุคที่ 3 (ทศวรรษ 1950–1960) คือข้อใด?",
+        options: [
+          "การเปิดตัวสมาร์ตโฟนจอสัมผัสและระบบปฏิบัติการ iOS กับ Android",
+          "การพัฒนาเว็บเบราว์เซอร์ตัวแรกและระบบเครือข่ายสังคมออนไลน์",
+          "การสร้างเครื่องจักรกลคำนวณด้วยเฟืองโลหะของ Charles Babbage",
+          "การนำทรานซิสเตอร์และแผงวงจรรวม (IC) มาใช้ร่วมกับระบบ Batch และแนวคิด Multiprogramming",
+          "การยกเลิกการใช้หน่วยความจำสำรองทุกชนิดและเก็บข้อมูลทั้งหมดไว้ในรีจิสเตอร์"
+        ],
+        answer: 3,
+        explanation: "ในยุคที่ 2 (ทรานซิสเตอร์) มีการนำระบบ Batch และบัตรเจาะรูมาใช้รวบรวมงาน ต่อมาในยุคที่ 3 (แผงวงจรรวม IC เช่น IBM System/360) ได้นำเทคนิค Multiprogramming และ Spooling มาเพิ่มประสิทธิภาพซีพียูอย่างก้าวกระโดด"
+      },
+      {
+        id: 16,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "วิวัฒนาการของระบบปฏิบัติการในยุคที่ 6 (ตั้งแต่ปี ค.ศ. 2000 เป็นต้นมา) มีจุดเด่นสำคัญที่แตกต่างจากยุคก่อนหน้าอย่างไร?",
+        options: [
+          "การกลับมาใช้ระบบบัตรเจาะรูและเทปแม่เหล็กเพื่อความปลอดภัยของข้อมูล",
+          "การขยายตัวของระบบเครือข่ายไร้สาย อุปกรณ์พกพา การประมวลผลแบบคลาวด์ และการจำลองเครื่องเสมือน (Virtualization)",
+          "การจำกัดให้เครื่องคอมพิวเตอร์หนึ่งเครื่องทำงานได้เพียงโปรแกรมเดียวตลอดอายุการใช้งาน",
+          "การเลิกใช้ส่วนติดต่อผู้ใช้แบบกราฟิก (GUI) และเปลี่ยนกลับไปใช้บรรทัดคำสั่งทั้งหมด",
+          "การผูกขาดระบบปฏิบัติการให้ใช้งานได้เฉพาะในห้องปฏิบัติการทางทหารเท่านั้น"
+        ],
+        answer: 1,
+        explanation: "ยุคที่ 6 (2000s เป็นต้นมา) เป็นยุคแห่งการสื่อสารไร้สาย ระบบปฏิบัติการบนสมาร์ตโฟน/แท็บเล็ต ระบบประมวลผลแบบกลุ่มเมฆ (Cloud Computing) และเทคโนโลยี Virtualization ที่รันหลาย OS บนฮาร์ดแวร์เดียว"
+      },
+      {
+        id: 17,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "เหตุใดระบบปฏิบัติการจึงต้องรับหน้าที่จัดการการรับ-ส่งข้อมูล (I/O Operations) แทนที่จะอนุญาตให้โปรแกรมประยุกต์ของผู้ใช้เข้าควบคุมอุปกรณ์ฮาร์ดแวร์ I/O โดยตรง?",
+        options: [
+          "เพราะโปรแกรมประยุกต์ของผู้ใช้เขียนด้วยภาษาชั้นสูงที่ไม่สามารถบวกลบเลขได้",
+          "เพราะฮาร์ดแวร์ I/O ทุกชนิดทำงานด้วยความเร็วเท่ากับซีพียูจึงไม่จำเป็นต้องมีตัวกลาง",
+          "เพราะระบบปฏิบัติการต้องการเก็บค่าธรรมเนียมทุกครั้งที่มีการกดแป้นพิมพ์",
+          "เพราะการเข้าถึงฮาร์ดแวร์โดยตรงจะทำให้หน้าจอแสดงผลเป็นสีขาวดำทั้งหมด",
+          "เพื่อความปลอดภัย ป้องกันความขัดแย้งเมื่อหลายโปรแกรมแย่งใช้อุปกรณ์ และซ่อนความซับซ้อนของฮาร์ดแวร์"
+        ],
+        answer: 4,
+        explanation: "หน้าที่ด้าน I/O Operation ของระบบปฏิบัติการช่วยจัดหาส่วนติดต่อที่เป็นมาตรฐานผ่าน Device Driver ทำให้โปรแกรมเมอร์ไม่ต้องเขียนโค้ดควบคุมฮาร์ดแวร์ระดับต่ำเอง และป้องกันไม่ให้โปรแกรมหนึ่งเข้าไปรบกวนหรือทำลายข้อมูลของอีกโปรแกรม"
+      },
+      {
+        id: 18,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ในหน้าที่หลัก 8 ประการของระบบปฏิบัติการ การทำงานของระบบที่คอยบันทึกสถิติว่าผู้ใช้รายใดใช้งานทรัพยากรซีพียู พื้นที่ดิสก์ หรือเวลาเชื่อมต่อเครือข่ายไปมากน้อยเพียงใด เพื่อนำไปคิดค่าบริการหรือวิเคราะห์ปรับปรุงระบบ เรียกว่าหน้าที่ใด?",
+        options: [
+          "Program Execution (การประมวลผลโปรแกรม)",
+          "Error Detection (การตรวจจับข้อผิดพลาด)",
+          "Accounting (การเก็บสถิติและบัญชีการใช้งาน)",
+          "File-System Manipulation (การจัดการระบบไฟล์)",
+          "Communication (การสื่อสารระหว่างโปรเซส)"
+        ],
+        answer: 2,
+        explanation: "Accounting คือหน้าที่ในการติดตามและบันทึกสถิติการใช้ทรัพยากรคอมพิวเตอร์ของผู้ใช้หรือโปรเซสต่าง ๆ ซึ่งมีประโยชน์ทั้งในแง่การคิดค่าใช้จ่าย (Billing) และการวิเคราะห์เพื่อปรับจูนประสิทธิภาพระบบ"
+      },
+      {
+        id: 19,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ในการทำหน้าที่ตรวจจับข้อผิดพลาด (Error Detection) ระบบปฏิบัติการต้องแยกแยะระหว่างความผิดพลาดของฮาร์ดแวร์กับความผิดพลาดในซอฟต์แวร์ผู้ใช้ ข้อใดจัดเป็นความผิดพลาดที่เกิดจากซอฟต์แวร์ผู้ใช้?",
+        options: [
+          "หน่วยความจำหลัก (RAM) เกิดความเสียหายทางกายภาพและเกิด Parity Error",
+          "โปรแกรมคำนวณสั่งหารตัวเลขด้วยศูนย์ (Division by Zero) หรืออ้างอิงหน่วยความจำเกินขอบเขต",
+          "หัวอ่านของฮาร์ดดิสก์เกิดการขูดกับแผ่นจานแม่เหล็กจนไม่สามารถอ่านเซกเตอร์ได้",
+          "ระบบจ่ายไฟฟ้าหลักขัดข้องกะทันหันทำให้แรงดันไฟตกต่ำกว่ามาตรฐาน",
+          "สายสัญญาณเครือข่ายหลุดออกจากพอร์ตเชื่อมต่อบนเมนบอร์ด"
+        ],
+        answer: 1,
+        explanation: "ระบบปฏิบัติการแยกการจัดการข้อผิดพลาดเป็น 2 ระดับ ได้แก่ ระดับฮาร์ดแวร์ (เช่น ไฟดับ หน่วยความจำเสีย อุปกรณ์ I/O ขัดข้อง) และระดับโปรแกรมผู้ใช้ (เช่น หารด้วยศูนย์ อ้างหน่วยความจำนอกพื้นที่ที่ได้รับอนุญาต หรือวนลูปไม่รู้จบ)"
+      },
+      {
+        id: 20,
+        section: "บทที่ 1: ความรู้เบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์และระบบปฏิบัติการ",
+        question: "ข้อใดอธิบายความแตกต่างระหว่างกลไก Protection และ Security ในหน้าที่ของระบบปฏิบัติการได้ชัดเจนที่สุด?",
+        options: [
+          "Protection คือการติดตั้งโปรแกรมสแกนไวรัส ส่วน Security คือการสำรองข้อมูลลงแฟลชไดรฟ์",
+          "Protection ใช้สำหรับระบบเครือข่ายอินเทอร์เน็ตเท่านั้น ส่วน Security ใช้เฉพาะเครื่องที่ไม่ได้ต่อเน็ต",
+          "Protection ทำหน้าที่เข้ารหัสสายแลน ส่วน Security ทำหน้าที่จัดเรียงข้อมูลบนฮาร์ดดิสก์",
+          "Protection เป็นการควบคุมการเข้าถึงทรัพยากรภายในระบบ ส่วน Security เป็นการป้องกันระบบจากผู้บุกรุกภายนอกและการยืนยันตัวตน",
+          "Protection และ Security มีความหมายเหมือนกันทุกประการและทำงานเฉพาะตอนเปิดเครื่องเท่านั้น"
+        ],
+        answer: 3,
+        explanation: "Protection มุ่งเน้นการควบคุมภายในเพื่อให้มั่นใจว่าทุกการเข้าถึงทรัพยากรของระบบ (เช่น ไฟล์ หน่วยความจำ ซีพียู) เป็นไปตามสิทธิ์ที่กำหนด ส่วน Security มุ่งเน้นการป้องกันระบบจากการโจมตีภายนอกและการพิสูจน์ตัวตนของผู้ใช้ (Authentication)"
+      },
+
+      // ==================== ส่วนที่ 2: บทที่ 2 การจัดการเกี่ยวกับไฟล์ (ข้อ 21–40) ====================
+      {
+        id: 21,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "เมื่อพิจารณาตามแนวคิดการจัดเก็บข้อมูลในระบบคอมพิวเตอร์ ความแตกต่างพื้นฐานระหว่าง Program File และ Data File คือข้อใด?",
+        options: [
+          "Program File เก็บได้เฉพาะตัวเลขฐานสิบ ส่วน Data File เก็บได้เฉพาะรูปภาพและเสียง",
+          "Program File บรรจุชุดคำสั่งให้ซีพียูนำไปประมวลผล ส่วน Data File บรรจุข้อมูลดิบหรือสารสนเทศที่ถูกนำไปประมวลผล",
+          "Program File ไม่จำเป็นต้องมีนามสกุลไฟล์ ส่วน Data File ต้องลงท้ายด้วย .exe เสมอ",
+          "Program File ถูกเก็บไว้ในซีพียูตลอดเวลา ส่วน Data File ถูกเก็บไว้ในสายเคเบิลเครือข่าย",
+          "Program File สามารถแก้ไขเนื้อหาด้วยโปรแกรมพิมพ์เอกสารได้ทันทีโดยไม่กระทบการทำงาน"
+        ],
+        answer: 1,
+        explanation: "ไฟล์แบ่งตามลักษณะการใช้งานได้เป็น Program File (ไฟล์โปรแกรมที่บรรจุชุดคำสั่งทั้งในรูปซอร์สโค้ดหรือรหัสเครื่องที่พร้อมรัน) และ Data File (ไฟล์ข้อมูล เช่น ตัวอักษร ตัวเลข ภาพ หรือเสียง ที่โปรแกรมนำไปประมวลผล)"
+      },
+      {
+        id: 22,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ในคุณลักษณะของไฟล์ 7 ประการ (File Attributes) เหตุใดระบบปฏิบัติการจึงต้องกำหนดคุณลักษณะ 'Identifier' (ตัวระบุไฟล์) แยกต่างหากจาก 'Name' (ชื่อไฟล์)?",
+        options: [
+          "เพื่อใช้เก็บวันและเวลาล่าสุดที่ผู้ใช้ทำการแก้ไขเนื้อหาภายในไฟล์",
+          "เพื่อระบุขนาดของไฟล์ในหน่วยไบต์หรือกิโลไบต์สำหรับคำนวณพื้นที่ว่าง",
+          "เพื่อกำหนดรหัสผ่านสำหรับการเปิดอ่านไฟล์ในระบบเครือข่ายสาธารณะ",
+          "เพื่อระบุตำแหน่งที่อยู่ทางกายภาพของเซกเตอร์บนจานแม่เหล็กฮาร์ดดิสก์",
+          "เพื่อเป็นหมายเลขเฉพาะตัวสำหรับให้ระบบปฏิบัติการใช้อ้างอิงภายในได้อย่างรวดเร็วและไม่ซ้ำซ้อน"
+        ],
+        answer: 4,
+        explanation: "Name เป็นชื่อที่มนุษย์ตั้งขึ้นเพื่อให้อ่านเข้าใจง่ายและอาจซ้ำกันได้คนละโฟลเดอร์ แต่ Identifier เป็นหมายเลขเฉพาะตัว (Unique Tag/Number) ที่ระบบไฟล์ใช้ระบุตัวตนของไฟล์นั้นภายในระบบอย่างแม่นยำ"
+      },
+      {
+        id: 23,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "หากผู้ใช้งานต้องการล้างข้อมูลทั้งหมดภายในไฟล์เดิมให้เป็นไฟล์ว่างเปล่าขนาด 0 ไบต์ โดยยังคงรักษาชื่อไฟล์และคุณลักษณะ (Attributes) เดิมไว้โดยไม่ต้องสร้างไฟล์ใหม่ ควรเรียกใช้ System Call พื้นฐานคำสั่งใด?",
+        options: [
+          "Delete",
+          "Repositioning (Seek)",
+          "Truncate",
+          "Create",
+          "Read"
+        ],
+        answer: 2,
+        explanation: "คำสั่ง Truncate ใช้สำหรับลบเนื้อหาข้อมูลภายในไฟล์ทั้งหมดให้เหลือความยาวเป็น 0 โดยยังคงรักษาโครงสร้างและคุณลักษณะของไฟล์ (Attributes) ไว้ครบถ้วน ต่างจาก Delete ที่ลบทั้งข้อมูลและรายการในสารบบทิ้งทั้งหมด"
+      },
+      {
+        id: 24,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "เหตุใดระบบปฏิบัติการแบบหลายผู้ใช้จึงต้องมีตัวนับ 'File-Open Count' อยู่ในตารางเปิดไฟล์ระดับระบบ (System-wide Open File Table)?",
+        options: [
+          "เพื่อจำกัดไม่ให้ไฟล์หนึ่งไฟล์มีขนาดเกินกว่า 2 กิกะไบต์",
+          "เพื่อคำนวณความเร็วรอบการหมุนของจานแม่เหล็กฮาร์ดดิสก์",
+          "เพื่อจัดเรียงลำดับตัวอักษรของชื่อไฟล์ในหน้าต่าง File Explorer",
+          "เพื่อตรวจสอบว่ามีโปรเซสเปิดไฟล์นี้อยู่กี่ตัว จะได้ลบรายการออกจากตารางก็ต่อเมื่อโปรเซสสุดท้ายปิดไฟล์แล้ว",
+          "เพื่อบันทึกจำนวนครั้งที่ผู้ใช้พิมพ์รหัสผ่านผิดก่อนเปิดไฟล์"
+        ],
+        answer: 3,
+        explanation: "File-Open Count ทำหน้าที่นับจำนวนโปรเซสที่กำลังเปิดใช้งานไฟล์นั้นอยู่ เมื่อโปรเซสหนึ่งสั่งปิดไฟล์ (Close) ตัวนับจะลดลง 1 และระบบปฏิบัติการจะคืนพื้นที่หน่วยความจำของรายการใน Open File Table ก็ต่อเมื่อตัวนับเป็น 0 เท่านั้น"
+      },
+      {
+        id: 25,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "พิจารณาประเภทและนามสกุลไฟล์ต่อไปนี้ ข้อใดเรียงลำดับขั้นตอนการพัฒนาโปรแกรมภาษาคอมพิวเตอร์ตั้งแต่การเขียนโค้ดจนพร้อมประมวลผลได้ถูกต้อง?",
+        options: [
+          "Source Code File (.c / .cpp) → Object File (.obj / .o) → Executable File (.exe / .bin)",
+          "Object File (.obj) → Batch File (.bat) → Source Code File (.c)",
+          "Executable File (.exe) → Library File (.dll) → Source Code File (.java)",
+          "Archive File (.zip) → Source Code File (.py) → Object File (.obj)",
+          "Batch File (.sh) → Executable File (.exe) → Object File (.o)"
+        ],
+        answer: 0,
+        explanation: "กระบวนการสร้างโปรแกรมเริ่มจากการเขียนคำสั่งใน Source Code File จากนั้นคอมไพเลอร์จะแปลเป็นภาษาเครื่องระดับโมดูลใน Object File และตัวเชื่อมโยง (Linker) จะรวมกับ Library เพื่อสร้างเป็น Executable File ที่พร้อมรัน"
+      },
+      {
+        id: 26,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "โครงสร้างไฟล์แบบต้นไม้ (Tree Structure) ซึ่งนิยมใช้ในระบบคอมพิวเตอร์ขนาดใหญ่ (Mainframe) เพื่อการประมวลผลข้อมูลทางธุรกิจมีจุดเด่นอย่างไร?",
+        options: [
+          "มองข้อมูลเป็นสายอักขระไบต์ที่ไม่มีโครงสร้างใด ๆ ทำให้เขียนโปรแกรมอ่านได้ง่ายที่สุด",
+          "บังคับให้ทุกเรคคอร์ดต้องมีความยาวเท่ากันเป๊ะและอ่านได้เฉพาะจากเรคคอร์ดแรกสุดเท่านั้น",
+          "จัดเก็บเรคคอร์ดที่มีขนาดแตกต่างกันได้และมีฟิลด์หลัก (Key Field) สำหรับค้นหาเรคคอร์ดที่ต้องการได้อย่างรวดเร็ว",
+          "เก็บข้อมูลทั้งหมดไว้ในหน่วยความจำแคชของซีพียูโดยไม่บันทึกลงดิสก์",
+          "อนุญาตให้เก็บได้เฉพาะไฟล์รูปภาพและวิดีโอที่มีการบีบอัดข้อมูลเท่านั้น"
+        ],
+        answer: 2,
+        explanation: "โครงสร้างไฟล์แบบต้นไม้ (Tree) จัดเก็บข้อมูลเป็นเรคคอร์ดที่อาจมีความยาวไม่เท่ากัน โดยแต่ละเรคคอร์ดจะมีฟิลด์หลัก (Key Field) ในตำแหน่งที่กำหนด ทำให้ระบบค้นหาเรคคอร์ดตามค่า Key ได้อย่างรวดเร็วผ่านโครงสร้างต้นไม้"
+      },
+      {
+        id: 27,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ในโครงสร้างไฟล์ของระบบปฏิบัติการ Macintosh (แบบดั้งเดิม) ซึ่งแบ่งองค์ประกอบของไฟล์ออกเป็น Resource Fork และ Data Fork ส่วนใดทำหน้าที่จัดเก็บข้อมูลดิบหลักของงาน เช่น เนื้อหาข้อความในเอกสาร?",
+        options: [
+          "Resource Fork เพราะเก็บเนื้อหาข้อความและข้อมูลที่ผู้ใช้พิมพ์ลงไปทั้งหมด",
+          "Data Fork เพราะเก็บเนื้อหาข้อมูลหลัก ส่วน Resource Fork เก็บองค์ประกอบเสริมเช่น ไอคอน เมนู และฟอนต์",
+          "Catalog Fork เพราะทำหน้าที่แปลงภาษาเครื่องให้เป็นภาษามนุษย์",
+          "Boot Fork เพราะเก็บชุดคำสั่งสำหรับเริ่มต้นระบบปฏิบัติการเท่านั้น",
+          "ทั้ง Resource Fork และ Data Fork ทำหน้าที่สำรองข้อมูลซ้ำกันทุกไบต์"
+        ],
+        answer: 1,
+        explanation: "โครงสร้างไฟล์ของ Macintosh แบ่งเป็น 2 ส่วน คือ Data Fork ที่เก็บเนื้อหาข้อมูลจริงของไฟล์ (เช่น ข้อความเอกสาร) และ Resource Fork ที่เก็บทรัพยากรประกอบโปรแกรม เช่น ไอคอน รูปแบบฟอนต์ เมนู หรือกล่องโต้ตอบ"
+      },
+      {
+        id: 28,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "วิธีการเข้าถึงไฟล์แบบเรียงลำดับ (Sequential Access) มีลักษณะการทำงานเปรียบเทียบได้กับสื่อบันทึกข้อมูลชนิดใดมากที่สุด?",
+        options: [
+          "แผ่นซีดีรอม (CD-ROM) ที่หัวอ่านเลเซอร์กระโดดไปยังแทร็กใดก็ได้ทันที",
+          "เทปแม่เหล็ก (Magnetic Tape) ที่ต้องอ่านข้อมูลไล่ไปทีละเรคคอร์ดตามลำดับตั้งแต่ต้น",
+          "หน่วยความจำแฟลช (SSD) ที่เข้าถึงทุกบล็อกข้อมูลด้วยความเร็วเท่ากันหมด",
+          "หน่วยความจำหลัก (RAM) ที่อ้างอิงแอดเดรสแบบสุ่มได้โดยตรง",
+          "ฮาร์ดดิสก์แบบจานแม่เหล็กหลายหัวอ่านที่เข้าถึงตามหมายเลขเซกเตอร์"
+        ],
+        answer: 1,
+        explanation: "Sequential Access เป็นวิธีการเข้าถึงไฟล์พื้นฐานที่สุด โดยระบบจะอ่านหรือเขียนข้อมูลไล่เรียงไปตามลำดับ (Read Next / Write Next) ตั้งแต่ต้นจนจบ ซึ่งเปรียบได้กับการทำงานของเทปแม่เหล็ก"
+      },
+      {
+        id: 29,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ระบบจองตั๋วเครื่องบินออนไลน์ที่ต้องค้นหาและอัปเดตข้อมูลที่นั่งของผู้โดยสารหมายเลขเรคคอร์ดที่ 8,450 จากทั้งหมด 50,000 เรคคอร์ดได้ในเสี้ยววินาที ควรใช้วิธีการเข้าถึงไฟล์รูปแบบใดจึงจะมีประสิทธิภาพสูงสุด?",
+        options: [
+          "Sequential Access เพราะต้องอ่านไล่ตั้งแต่เรคคอร์ดที่ 1 ถึง 8,449 ก่อนเสมอ",
+          "Linear Tape Access เพราะช่วยประหยัดพื้นที่หน่วยความจำหลัก",
+          "Single-Byte Stream Access เพราะอ่านข้อมูลได้ทีละ 1 บิตเท่านั้น",
+          "Reverse Sequential Access เพราะเริ่มอ่านจากเรคคอร์ดสุดท้ายย้อนกลับมา",
+          "Direct Access (Relative Access) เพราะสามารถคำนวณตำแหน่งและกระโดดไปยังบล็อกที่ต้องการได้ทันที"
+        ],
+        answer: 4,
+        explanation: "Direct Access (หรือ Relative Access) มองไฟล์เป็นลำดับของบล็อกหรือเรคคอร์ดที่มีหมายเลขกำกับ ทำให้สามารถกระโดดไปอ่านหรือเขียนบล็อกหมายเลข $n$ ได้โดยตรงทันทีโดยไม่ต้องเสียเวลาอ่านข้อมูลก่อนหน้า เหมาะกับระบบฐานข้อมูล"
+      },
+      {
+        id: 30,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "เมื่อไฟล์ข้อมูลมีขนาดใหญ่มากจนไฟล์ดัชนี (Index File) เพียงชั้นเดียวมีขนาดใหญ่เกินกว่าจะเก็บทั้งหมดไว้ในหน่วยความจำหลัก วิธีการเข้าถึงแบบ Index and Relative Files แก้ปัญหานี้ด้วยวิธีใด?",
+        options: [
+          "สร้างดัชนีซ้อนดัชนี (Multi-level Index) โดยให้ดัชนีชั้นบนชี้ไปยังบล็อกของดัชนีชั้นล่างอีกทอดหนึ่ง",
+          "ลบเรคคอร์ดเก่าทิ้งครึ่งหนึ่งเพื่อให้ขนาดไฟล์ลดลงเหลือเท่าขนาดหน่วยความจำ",
+          "เปลี่ยนกลับไปใช้วิธี Sequential Access และยกเลิกการใช้คีย์ค้นหาทั้งหมด",
+          "แบ่งไฟล์ออกเป็นไฟล์ย่อยขนาด 1 กิโลไบต์จำนวนหลายแสนไฟล์ในโฟลเดอร์เดียว",
+          "บังคับให้ผู้ใช้จดจำหมายเลขเซกเตอร์ทางกายภาพบนฮาร์ดดิสก์ด้วยตนเอง"
+        ],
+        answer: 0,
+        explanation: "เมื่อไฟล์ดัชนีมีขนาดใหญ่มาก ระบบจะใช้แนวคิดดัชนีหลายระดับ (Index ซ้อน Index) คล้ายสารบัญหลักที่ชี้ไปยังสารบัญย่อย ทำให้เก็บดัชนีระดับบนสุดไว้ในหน่วยความจำหลักได้และค้นหาข้อมูลขนาดมหึมาได้อย่างรวดเร็ว"
+      },
+      {
+        id: 31,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "โครงสร้างสารบบทางตรรกะแบบ 2 ระดับ (Two-Level Directory) แก้ปัญหา 'Name Collision' (ชื่อไฟล์ซ้ำกัน) ที่เกิดขึ้นในโครงสร้างแบบระดับเดียว (Single-Level Directory) ได้อย่างไร?",
+        options: [
+          "บังคับให้ผู้ใช้ทุกคนตั้งชื่อไฟล์เป็นตัวเลขสุ่ม 32 หลักห้ามซ้ำกัน",
+          "อนุญาตให้มีไฟล์ชื่อซ้ำกันได้โดยระบบจะเขียนทับไฟล์เก่าทันที",
+          "รวมไฟล์ทั้งหมดของทุกคนไว้ในโฟลเดอร์เดียวแล้วซ่อนนามสกุลไฟล์",
+          "แยกสารบบระดับผู้ใช้ (UFD) ออกจากกันเป็นรายบุคคลภายใต้สารบบหลัก (MFD)",
+          "จำกัดให้เครื่องคอมพิวเตอร์หนึ่งเครื่องมีผู้ใช้งานได้เพียงคนเดียวตลอดไป"
+        ],
+        answer: 3,
+        explanation: "ในโครงสร้าง Two-Level Directory ระบบจะมี Master File Directory (MFD) อยู่ที่ระดับบนสุด และแยก User File Directory (UFD) ให้ผู้ใช้แต่ละคนเป็นส่วนตัว ทำให้ผู้ใช้แต่ละคนตั้งชื่อไฟล์ซ้ำกับผู้ใช้อื่นได้โดยไม่เกิดการชนกัน"
+      },
+      {
+        id: 32,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ในโครงสร้างสารบบแบบต้นไม้ (Tree-Structured Directories) หากขณะนี้ผู้ใช้ทำงานอยู่ในไดเรกทอรี `/home/student/os` และต้องการอ้างอิงไฟล์ `lab1.pdf` ที่อยู่ใน `/home/student/os/labs/lab1.pdf` ข้อใดคือการระบุเส้นทางแบบสัมพันธ์ (Relative Path Name) ที่ถูกต้อง?",
+        options: [
+          "`/home/student/os/labs/lab1.pdf`",
+          "`labs/lab1.pdf`",
+          "`/labs/lab1.pdf`",
+          "`../../os/labs/lab1.pdf`",
+          "`root/home/student/os/labs/lab1.pdf`"
+        ],
+        answer: 1,
+        explanation: "Relative Path Name เป็นการอ้างอิงเส้นทางโดยเริ่มต้นจากไดเรกทอรีทำงานปัจจุบัน (Current Working Directory คือ `/home/student/os`) ดังนั้นจึงอ้างอิงต่อได้ทันทีว่า `labs/lab1.pdf` ส่วนเส้นทางที่ขึ้นต้นด้วย `/` คือ Absolute Path"
+      },
+      {
+        id: 33,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ในระบบปฏิบัติการที่ใช้โครงสร้างสารบบแบบต้นไม้ (Tree-Structured Directories) หากผู้ดูแลระบบต้องการลบไดเรกทอรีชื่อ `project_old` ซึ่งภายในยังมีไฟล์และโฟลเดอร์ย่อยเก็บอยู่จำนวนมาก จะเกิดผลอย่างไรหากใช้คำสั่งลบไดเรกทอรีว่างปกติ (`rmdir`)?",
+        options: [
+          "ระบบจะลบไดเรกทอรีทิ้งทันทีและย้ายไฟล์ภายในไปไว้ที่หน้าจอ Desktop อัตโนมัติ",
+          "ระบบจะบีบอัดไฟล์ภายในให้เป็นไฟล์ `.zip` ก่อนลบโฟลเดอร์หลักทิ้ง",
+          "ระบบจะเปลี่ยนชื่อไดเรกทอรีเป็น `trash` แทนการลบออกจากดิสก์",
+          "ระบบจะทำการฟอร์แมตฮาร์ดดิสก์ทั้งพาร์ทิชันเพื่อล้างข้อมูลทั้งหมด",
+          "ระบบจะปฏิเสธการลบ โดยผู้ใช้ต้องลบไฟล์และโฟลเดอร์ย่อยภายในออกก่อน หรือใช้คำสั่งลบแบบต่อเนื่อง (Recursive)"
+        ],
+        answer: 4,
+        explanation: "เพื่อป้องกันการสูญหายของข้อมูลโดยไม่ตั้งใจ ระบบปฏิบัติการส่วนใหญ่จะไม่อนุญาตให้ลบไดเรกทอรีที่ไม่ว่างเปล่าด้วยคำสั่งลบปกติ ผู้ใช้ต้องลบไฟล์ภายในให้หมดก่อน หรือระบุออปชันลบแบบ Recursive (เช่น `rm -r`) อย่างชัดเจน"
+      },
+      {
+        id: 34,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "โครงสร้างสารบบแบบกราฟไม่มีวงรอบ (Acyclic-Graph Directories) อนุญาตให้ผู้ใช้หลายคนแชร์ไฟล์หรือไดเรกทอรีเดียวกันได้ผ่านการสร้าง Link แต่ปัญหาสำคัญที่ต้องระวังเมื่อเจ้าของไฟล์ต้นฉบับสั่งลบไฟล์ทิ้งคือข้อใด?",
+        options: [
+          "เกิดตัวชี้ค้าง (Dangling Pointer) ในสารบบของผู้ใช้อื่นที่ชี้ไปยังตำแหน่งไฟล์ที่ถูกลบไปแล้ว",
+          "ไฟล์ที่ถูกลบจะขยายขนาดใหญ่ขึ้นจนเต็มพื้นที่ฮาร์ดดิสก์ภายในไม่กี่วินาที",
+          "ระบบปฏิบัติการจะบังคับรีสตาร์ตเครื่องคอมพิวเตอร์ทุกครั้งที่มีการคลิกลิงก์",
+          "ลิงก์ทั้งหมดในระบบจะเปลี่ยนเส้นทางไปชี้ที่ไฟล์ระบบของเคอร์เนลโดยอัตโนมัติ",
+          "ข้อมูลในไฟล์ต้นฉบับจะถูกส่งออกไปยังเครื่องพิมพ์ทุกเครื่องในเครือข่าย"
+        ],
+        answer: 0,
+        explanation: "ในโครงสร้าง Acyclic-Graph ที่ใช้ Symbolic Link หากไฟล์จริงถูกลบออกโดยไม่ลบลิงก์ที่ชี้มาหาด้วย จะเกิดปัญหา Dangling Pointer (ตัวชี้ที่ชี้ไปยังพื้นที่ว่างหรือไฟล์อื่นที่ถูกนำมาใช้ซ้ำในภายหลัง)"
+      },
+      {
+        id: 35,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "เหตุใดการออกแบบโครงสร้างสารบบแบบกราฟทั่วไป (General Graph Directory) ซึ่งยอมให้มีวงรอบ (Cycles) เกิดขึ้นได้ จึงสร้างความซับซ้อนในการค้นหาไฟล์และการคืนพื้นที่ว่าง?",
+        options: [
+          "เพราะไม่อนุญาตให้ตั้งชื่อไฟล์เป็นภาษาอังกฤษ",
+          "เพราะรองรับไฟล์ที่มีขนาดไม่เกิน 64 กิโลไบต์เท่านั้น",
+          "เพราะโปรแกรมค้นหาอาจวนลูปไม่รู้จบในวงรอบ และตัวนับการอ้างอิง (Reference Count) อาจไม่เป็นศูนย์แม้ไม่มีใครใช้งานแล้ว",
+          "เพราะไม่สามารถใช้งานร่วมกับฮาร์ดดิสก์แบบ SSD ได้",
+          "เพราะบังคับให้ผู้ใช้ต้องป้อนรหัสผ่านทุกครั้งที่เปลี่ยนโฟลเดอร์"
+        ],
+        answer: 2,
+        explanation: "เมื่ออนุญาตให้เกิดวงรอบ (Cycle) ในโครงสร้างสารบบ โปรแกรมที่เดินสำรวจไฟล์ (Traversal) อาจวนซ้ำในวงรอบเดิมไม่สิ้นสุด และการใช้ตัวนับการอ้างอิง (Reference Count) อาจไม่ลดลงเหลือ 0 จึงต้องใช้กลไก Garbage Collection เข้ามาช่วย"
+      },
+      {
+        id: 36,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ในการใช้ไฟล์ร่วมกัน (File Sharing) สำหรับระบบที่มีผู้ใช้หลายคน (Multiple Users) ระบบปฏิบัติการมักใช้กลไกใดในการระบุตัวตนของเจ้าของไฟล์และกลุ่มผู้ใช้งานเพื่อกำหนดสิทธิ์การเข้าถึง?",
+        options: [
+          "หมายเลข IP Address และ MAC Address ของการ์ดแลน",
+          "รหัสไปรษณีย์และหมายเลขโทรศัพท์ของผู้ดูแลระบบ",
+          "หมายเลขพอร์ต USB และความเร็วรอบของพัดลมซีพียู",
+          "ขนาดความจุของหน่วยความจำแคช L1 และ L2",
+          "รหัสประจำตัวผู้ใช้ (User ID: UID) และรหัสกลุ่มผู้ใช้ (Group ID: GID)"
+        ],
+        answer: 4,
+        explanation: "ระบบปฏิบัติการแบบหลายผู้ใช้ (เช่น UNIX/Linux) ใช้ User ID (UID) เพื่อระบุตัวตนเจ้าของไฟล์แต่ละราย และใช้ Group ID (GID) เพื่อจัดกลุ่มผู้ใช้ที่มีสิทธิ์ใช้งานไฟล์ร่วมกัน"
+      },
+      {
+        id: 37,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ข้อใดเปรียบเทียบความแตกต่างระหว่างการใช้ไฟล์ระยะไกลผ่านโปรแกรม FTP กับระบบไฟล์แบบกระจาย (Distributed File System: DFS/NFS) ได้ถูกต้อง?",
+        options: [
+          "FTP ต้องให้ผู้ใช้สั่งโอนย้ายไฟล์ด้วยตนเองอย่างชัดเจน ส่วน DFS เชื่อมต่อสารบบระยะไกลเสมือนเป็นไดรฟ์บนเครื่องท้องถิ่น",
+          "FTP ทำงานผ่านเว็บเบราว์เซอร์เท่านั้น ส่วน DFS ทำงานได้เฉพาะผ่านสายเคเบิลเครื่องพิมพ์",
+          "FTP เข้ารหัสข้อมูลระดับทหารทุกไฟล์ ส่วน DFS เปิดเผยรหัสผ่านของผู้ใช้ทุกคนสู่สาธารณะ",
+          "FTP ใช้งานได้เฉพาะบนระบบปฏิบัติการ Windows ส่วน DFS ใช้งานได้เฉพาะบนเครื่องคิดเลข",
+          "FTP สามารถแก้ไขไฟล์บนเซิร์ฟเวอร์ได้ทันทีโดยไม่ต้องดาวน์โหลด ส่วน DFS ต้องดาวน์โหลดมาแก้ทีละบิต"
+        ],
+        answer: 0,
+        explanation: "การโอนย้ายไฟล์ผ่าน FTP เป็นแบบ Manual ที่ผู้ใช้ต้องสั่งดาวน์โหลดหรืออัปโหลดไฟล์เอง ในขณะที่ Distributed File System (เช่น NFS) จะทำการ Mount โฟลเดอร์ระยะไกลเข้ากับโครงสร้างไฟล์ของเครื่องผู้ใช้ ทำให้เปิดใช้งานได้เสมือนอยู่บนเครื่องตนเอง"
+      },
+      {
+        id: 38,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ความสอดคล้องของข้อมูล (Consistency Semantics) ในระบบไฟล์แบบ UNIX แตกต่างจากระบบ Andrew File System (AFS) อย่างไรเมื่อมีผู้ใช้ 2 คนเปิดไฟล์เดียวกันพร้อมกัน?",
+        options: [
+          "UNIX ไม่อนุญาตให้มีผู้ใช้คนที่สองเปิดไฟล์เดียวกันได้ไม่ว่ากรณีใด ๆ",
+          "AFS บังคับให้ผู้ใช้ทุกคนพิมพ์ข้อมูลลงในไฟล์เดียวกันพร้อมกันทีละตัวอักษร",
+          "UNIX จะส่งอีเมลแจ้งเตือนผู้ดูแลระบบทุกครั้งที่มีการกดปุ่มบันทึกไฟล์",
+          "UNIX ทำให้การเขียนข้อมูลของผู้ใช้คนหนึ่งมองเห็นได้ทันทีโดยผู้ใช้อื่นที่เปิดไฟล์อยู่ ส่วน AFS จะเห็นการเปลี่ยนแปลงหลังจากผู้แก้ไขปิดไฟล์แล้ว",
+          "AFS เก็บไฟล์ไว้ในหน่วยความจำชั่วคราวและลบไฟล์ทิ้งทันทีเมื่อปิดหน้าต่าง"
+        ],
+        answer: 3,
+        explanation: "UNIX Semantics กำหนดให้การเขียนข้อมูลลงไฟล์ที่เปิดอยู่ถูกมองเห็นโดยผู้ใช้อื่นที่เปิดไฟล์นั้นอยู่ทันที (Immediate Visibility) ในขณะที่ Session Semantics ของ AFS จะอัปเดตการเปลี่ยนแปลงไปยังเซิร์ฟเวอร์และให้ผู้อื่นเห็นเมื่อเซสชันนั้นปิดไฟล์ (Close)"
+      },
+      {
+        id: 39,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ในระบบปฏิบัติการ UNIX/Linux หากไฟล์สคริปต์ชื่อ `deploy.sh` มีสิทธิ์การเข้าถึงแสดงผลเป็น `-rwxr-x---` ข้อใดตีความสิทธิ์ของกลุ่มผู้ใช้ต่าง ๆ ได้ถูกต้อง?",
+        options: [
+          "Owner อ่านและเขียนได้อย่างเดียว, Group รันโปรแกรมได้เท่านั้น, Universe อ่านและแก้ไขได้เต็มที่",
+          "Owner อ่าน-เขียน-รันได้ทั้งหมด, Group อ่านและรันโปรแกรมได้, Universe ไม่มีสิทธิ์เข้าถึงเลย",
+          "Owner ไม่มีสิทธิ์รันโปรแกรม, Group เขียนทับไฟล์ได้, Universe สามารถอ่านโค้ดได้อย่างเดียว",
+          "ทุกกลุ่มผู้ใช้ทั้ง Owner, Group และ Universe สามารถแก้ไขและลบไฟล์นี้ได้เท่าเทียมกัน",
+          "Owner อ่านได้อย่างเดียว, Group แก้ไขได้, Universe สามารถสั่งรันโปรแกรมได้"
+        ],
+        answer: 1,
+        explanation: "สัญลักษณ์ `-rwxr-x---` แบ่งเป็น 3 กลุ่มละ 3 ตัวอักษร คือ Owner (`rwx` = อ่าน เขียน รันได้), Group (`r-x` = อ่านและรันได้ แต่เขียนไม่ได้) และ Universe/Others (`---` = ไม่มีสิทธิ์ใด ๆ เลย)"
+      },
+      {
+        id: 40,
+        section: "บทที่ 2: การจัดการเกี่ยวกับไฟล์ (File Management)",
+        question: "ข้อเสียสำคัญของการป้องกันไฟล์ด้วยการกำหนดรหัสผ่านแยกทีละไฟล์ (Password Protection per File) ในระบบที่มีไฟล์จำนวนหลายพันไฟล์คือข้อใด?",
+        options: [
+          "ทำให้ขนาดของไฟล์เพิ่มขึ้นเป็น 10 เท่าของขนาดข้อมูลจริง",
+          "ทำให้ซีพียูไม่สามารถประมวลผลคำสั่งทางคณิตศาสตร์ได้",
+          "ผู้ใช้ต้องจดจำรหัสผ่านจำนวนมากจนอาจลืมหรือตั้งซ้ำกัน และไม่สามารถแบ่งระดับสิทธิ์ย่อย (เช่น อ่านอย่างเดียว) ได้สะดวก",
+          "ระบบปฏิบัติการจะไม่อนุญาตให้ย้ายไฟล์ข้ามโฟลเดอร์อีกต่อไป",
+          "ไฟล์ที่ตั้งรหัสผ่านจะไม่สามารถสำรองข้อมูลลงสื่อบันทึกใด ๆ ได้เลย"
+        ],
+        answer: 2,
+        explanation: "การตั้งรหัสผ่านแยกตามรายไฟล์ทำให้ผู้ใช้ต้องจำรหัสผ่านจำนวนมหาศาล (หากตั้งรหัสเดียวทุกไฟล์ก็จะไม่ปลอดภัย) อีกทั้งระบบรหัสผ่านมักให้สิทธิ์แบบทั้งหมดหรือไม่ได้เลย ไม่สามารถกำหนดสิทธิ์ละเอียดอย่าง Read-only หรือ Append-only ได้ง่ายเหมือน Access Control List"
+      },
+
+      // ==================== ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (ข้อ 41–60) ====================
+      {
+        id: 41,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "หากผู้ใช้งานเปิดโปรแกรม VMware Workstation Pro 17 และต้องการเปิดหน้าต่าง Virtual Machine Settings เพื่อเพิ่มขนาด RAM หรือเปลี่ยนไฟล์ ISO ของเครื่องเสมือนที่เลือกอยู่อย่างรวดเร็ว ควรใช้คีย์ลัดใด?",
+        options: [
+          "`Ctrl + D`",
+          "`Ctrl + N`",
+          "`Ctrl + Alt + Delete`",
+          "`Ctrl + Shift + Esc`",
+          "`Alt + F4`"
+        ],
+        answer: 0,
+        explanation: "ใน VMware Workstation Pro 17 คีย์ลัด `Ctrl + D` (ตรงกับเมนู VM > Settings) ใช้เปิดหน้าต่างตั้งค่าฮาร์ดแวร์ของเครื่องเสมือนที่กำลังเลือกอยู่ ส่วน `Ctrl + N` ใช้สร้างเครื่องเสมือนใหม่ (New Virtual Machine)"
+      },
+      {
+        id: 42,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "ขณะใช้งานเครื่องเสมือนที่ยังไม่ได้ติดตั้ง VMware Tools และเคอร์เซอร์เมาส์ถูกจับอยู่ภายในหน้าต่าง Guest OS ผู้ใช้ต้องกดคีย์ลัดใดเพื่อดึงเคอร์เซอร์เมาส์และคีย์บอร์ดกลับคืนสู่เครื่องจริง (Host OS) รวมถึงคีย์ลัดใดสำหรับขยายหน้าจอเต็มจอ (Full Screen)?",
+        options: [
+          "กด `Ctrl + G` เพื่อคืนเมาส์สู่ Host และกด `F11` เพื่อเข้าโหมดเต็มจอ",
+          "กด `Alt + Tab` เพื่อคืนเมาส์สู่ Host และกด `Ctrl + D` เพื่อเข้าโหมดเต็มจอ",
+          "กด `Ctrl + Z` เพื่อคืนเมาส์สู่ Host และกด `Ctrl + N` เพื่อเข้าโหมดเต็มจอ",
+          "กด `Ctrl + Alt` เพื่อคืนเมาส์สู่ Host และกด `Ctrl + Alt + Enter` เพื่อสลับโหมดเต็มจอ",
+          "กด `Esc` เพื่อคืนเมาส์สู่ Host และกด `Ctrl + Shift + F` เพื่อเข้าโหมดเต็มจอ"
+        ],
+        answer: 3,
+        explanation: "ใน VMware Workstation Pro คีย์ลัด `Ctrl + G` ใช้ส่ง Input เข้าสู่ Guest OS, `Ctrl + Alt` ใช้ปลดปล่อยเคอร์เซอร์เมาส์และคีย์บอร์ดกลับคืนสู่ Host OS และ `Ctrl + Alt + Enter` ใช้สลับเข้าหรือออกจากโหมด Full Screen"
+      },
+      {
+        id: 43,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "ข้อใดอธิบายความแตกต่างระหว่างคำสั่ง `Suspend` และ `Shut Down Guest` ในการจัดการสถานะพลังงานของเครื่องเสมือน VMware Workstation Pro 17 ได้ถูกต้อง?",
+        options: [
+          "`Suspend` จะลบข้อมูลในฮาร์ดดิสก์เสมือนทิ้งทั้งหมด ส่วน `Shut Down Guest` จะบันทึกสถานะหน้าจอค้างไว้",
+          "`Suspend` คือการตัดกระแสไฟฟ้าทันทีเหมือนดึงปลั๊กออก ส่วน `Shut Down Guest` คือการรีสตาร์ตเครื่องใหม่",
+          "`Suspend` จะบันทึกสถานะการทำงานปัจจุบันใน RAM ลงไฟล์ชั่วคราวเพื่อกลับมาเปิดต่อได้ทันที ส่วน `Shut Down Guest` จะสั่งปิดระบบปฏิบัติการ Guest อย่างปลอดภัยตามขั้นตอน",
+          "`Suspend` ใช้ได้เฉพาะกับระบบปฏิบัติการ Linux ส่วน `Shut Down Guest` ใช้ได้เฉพาะกับ Windows 11",
+          "ทั้งสองคำสั่งทำงานเหมือนกันทุกประการแต่ต่างกันเพียงสีของไอคอนบนแถบเครื่องมือ"
+        ],
+        answer: 2,
+        explanation: "คำสั่ง `Suspend` คล้ายการ Hibernate ที่บันทึกสถานะทั้งหมดในหน่วยความจำหลักลงไฟล์ `.vmss` ทำให้เปิดกลับมาทำงานต่อตรงจุดเดิมได้ทันที ส่วน `Shut Down Guest` จะส่งสัญญาณให้ Guest OS ปิดโปรแกรมและปิดระบบอย่างถูกต้อง"
+      },
+      {
+        id: 44,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "จากภาพจำลองแถบเครื่องมือ (Toolbar) ของ VMware Workstation Pro 17 ด้านล่าง หากนักศึกษาต้องการ 'บันทึกจุดคืนค่า (Take a snapshot of this virtual machine)' ก่อนเริ่มทดสอบติดตั้งโปรแกรมแปลกปลอม ควรคลิกที่ไอคอนหมายเลขใด?",
+        svg: `<svg viewBox="0 0 640 110" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="620" height="90" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+          <text x="28" y="34" fill="#94a3b8" font-size="12" font-family="sans-serif" font-weight="bold">VMware Workstation 17 Pro - Main Toolbar</text>
+          <!-- Icon 1: Power On -->
+          <g transform="translate(30, 44)">
+            <rect width="68" height="44" rx="8" fill="#334155"/>
+            <polygon points="28,12 28,32 45,22" fill="#22c55e"/>
+            <circle cx="56" cy="12" r="9" fill="#0f172a"/><text x="56" y="16" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">1</text>
+          </g>
+          <!-- Icon 2: Suspend -->
+          <g transform="translate(112, 44)">
+            <rect width="68" height="44" rx="8" fill="#334155"/>
+            <rect x="25" y="12" width="6" height="20" rx="1" fill="#f59e0b"/>
+            <rect x="36" y="12" width="6" height="20" rx="1" fill="#f59e0b"/>
+            <circle cx="56" cy="12" r="9" fill="#0f172a"/><text x="56" y="16" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">2</text>
+          </g>
+          <!-- Icon 3: Take Snapshot -->
+          <g transform="translate(194, 44)">
+            <rect width="68" height="44" rx="8" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="31" cy="23" r="11" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+            <polyline points="31,17 31,23 36,23" fill="none" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="43" cy="31" r="6" fill="#22c55e"/>
+            <line x1="40" y1="31" x2="46" y2="31" stroke="#fff" stroke-width="2"/>
+            <line x1="43" y1="28" x2="43" y2="34" stroke="#fff" stroke-width="2"/>
+            <circle cx="56" cy="12" r="9" fill="#0f172a"/><text x="56" y="16" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">3</text>
+          </g>
+          <!-- Icon 4: Revert to Snapshot -->
+          <g transform="translate(276, 44)">
+            <rect width="68" height="44" rx="8" fill="#334155"/>
+            <circle cx="33" cy="23" r="11" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+            <polyline points="24,18 20,23 26,25" fill="none" stroke="#fbbf24" stroke-width="2"/>
+            <circle cx="56" cy="12" r="9" fill="#0f172a"/><text x="56" y="16" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">4</text>
+          </g>
+          <!-- Icon 5: Snapshot Manager -->
+          <g transform="translate(358, 44)">
+            <rect width="68" height="44" rx="8" fill="#334155"/>
+            <circle cx="30" cy="23" r="10" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="37" y="25" width="10" height="10" rx="2" fill="#60a5fa"/>
+            <circle cx="56" cy="12" r="9" fill="#0f172a"/><text x="56" y="16" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">5</text>
+          </g>
+          <!-- Icon 6: Full Screen -->
+          <g transform="translate(440, 44)">
+            <rect width="68" height="44" rx="8" fill="#334155"/>
+            <polyline points="24,18 24,13 29,13" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+            <polyline points="44,18 44,13 39,13" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+            <polyline points="24,28 24,33 29,33" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+            <polyline points="44,28 44,33 39,33" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+            <circle cx="56" cy="12" r="9" fill="#0f172a"/><text x="56" y="16" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">6</text>
+          </g>
+          <!-- Icon 7: Unity Mode -->
+          <g transform="translate(522, 44)">
+            <rect width="68" height="44" rx="8" fill="#334155"/>
+            <rect x="24" y="14" width="13" height="13" rx="2" fill="none" stroke="#a78bfa" stroke-width="2"/>
+            <rect x="31" y="20" width="13" height="13" rx="2" fill="none" stroke="#a78bfa" stroke-width="2"/>
+            <circle cx="56" cy="12" r="9" fill="#0f172a"/><text x="56" y="16" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">7</text>
+          </g>
+        </svg>`,
+        options: [
+          "หมายเลข 1 (ปุ่มลูกศรสีเขียว Power On)",
+          "หมายเลข 2 (ปุ่มขีดคู่สีส้ม Suspend)",
+          "หมายเลข 3 (ปุ่มนาฬิกาพร้อมเครื่องหมายบวกสีเขียว Take Snapshot)",
+          "หมายเลข 4 (ปุ่มลูกศรย้อนกลับ Revert to Snapshot)",
+          "หมายเลข 6 (ปุ่มมุมขยายสี่ทิศ Enter Full Screen Mode)"
+        ],
+        answer: 2,
+        explanation: "บนแถบ Toolbar ของ VMware Workstation 17 ไอคอนหมายเลข 3 (รูปนาฬิกาพร้อมเครื่องหมาย + สีเขียว) คือคำสั่ง Take Snapshot สำหรับบันทึกสถานะเครื่องเสมือน ณ ขณะนั้น ส่วนหมายเลข 4 คือ Revert และหมายเลข 5 คือ Snapshot Manager"
+      },
+      {
+        id: 45,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "พิจารณาภาพจำลองแถบสถานะอุปกรณ์มุมขวาล่าง (Status Bar) ของหน้าต่าง VMware Workstation 17 หากพบว่าเครื่องเสมือนไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ และสังเกตเห็นไอคอนหมายเลข 3 มีลักษณะเป็นสีเทาจาง (ไม่มีไฟสถานะสีเขียว) ผู้ใช้ควรดำเนินการอย่างไร?",
+        svg: `<svg viewBox="0 0 600 95" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="580" height="75" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+          <text x="25" y="32" fill="#94a3b8" font-size="11" font-family="sans-serif">Status Bar (Bottom-Right Device Icons)</text>
+          <!-- 1: Hard Disk -->
+          <g transform="translate(220, 38)">
+            <rect width="54" height="36" rx="6" fill="#1e293b"/>
+            <rect x="14" y="11" width="26" height="14" rx="2" fill="#64748b"/>
+            <circle cx="36" cy="18" r="2.5" fill="#22c55e"/>
+            <text x="27" y="8" fill="#cbd5e1" font-size="10" text-anchor="middle">1 (HDD)</text>
+          </g>
+          <!-- 2: CD/DVD -->
+          <g transform="translate(286, 38)">
+            <rect width="54" height="36" rx="6" fill="#1e293b"/>
+            <circle cx="27" cy="18" r="9" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+            <circle cx="27" cy="18" r="2.5" fill="#94a3b8"/>
+            <circle cx="43" cy="27" r="3" fill="#22c55e"/>
+            <text x="27" y="8" fill="#cbd5e1" font-size="10" text-anchor="middle">2 (CD)</text>
+          </g>
+          <!-- 3: Network Adapter (Disconnected) -->
+          <g transform="translate(352, 38)">
+            <rect width="62" height="36" rx="6" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
+            <rect x="18" y="11" width="14" height="10" rx="1" fill="none" stroke="#64748b" stroke-width="2"/>
+            <rect x="28" y="16" width="14" height="10" rx="1" fill="none" stroke="#64748b" stroke-width="2"/>
+            <circle cx="51" cy="27" r="3" fill="#475569"/>
+            <text x="31" y="8" fill="#fda4af" font-size="10" text-anchor="middle" font-weight="bold">3 (NIC)</text>
+          </g>
+          <!-- 4: Sound Card -->
+          <g transform="translate(426, 38)">
+            <rect width="54" height="36" rx="6" fill="#1e293b"/>
+            <polygon points="18,15 24,15 30,10 30,26 24,21 18,21" fill="#94a3b8"/>
+            <circle cx="43" cy="27" r="3" fill="#22c55e"/>
+            <text x="27" y="8" fill="#cbd5e1" font-size="10" text-anchor="middle">4 (Audio)</text>
+          </g>
+          <!-- 5: USB -->
+          <g transform="translate(492, 38)">
+            <rect width="54" height="36" rx="6" fill="#1e293b"/>
+            <line x1="17" y1="18" x2="37" y2="18" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="37" cy="18" r="2.5" fill="#94a3b8"/>
+            <circle cx="43" cy="27" r="3" fill="#22c55e"/>
+            <text x="27" y="8" fill="#cbd5e1" font-size="10" text-anchor="middle">5 (USB)</text>
+          </g>
+        </svg>`,
+        options: [
+          "คลิกขวาที่ไอคอนหมายเลข 1 (Hard Disk) แล้วเลือก Defragment เพื่อซ่อมแซมการ์ดแลน",
+          "ลบเครื่องเสมือนทิ้งแล้วสร้างใหม่เพราะไฟล์ระบบปฏิบัติการเสียหายถาวร",
+          "ถอดสายไฟของเครื่องคอมพิวเตอร์ Host ออกแล้วเสียบใหม่ขณะเครื่องเสมือนยังเปิดอยู่",
+          "คลิกขวาที่ไอคอนหมายเลข 2 (CD/DVD) แล้วเลือก Eject เพื่อเปิดพอร์ตเครือข่าย",
+          "คลิกขวาที่ไอคอนหมายเลข 3 (Network Adapter) แล้วเลือก Connect เพื่อเชื่อมต่อการ์ดเครือข่ายเสมือน"
+        ],
+        answer: 4,
+        explanation: "ไอคอนหมายเลข 3 คือ Network Adapter เมื่อปรากฏเป็นสีเทาจางและไม่มีจุดสีเขียวแสดงว่าอุปกรณ์อยู่ในสถานะ Disconnected ผู้ใช้สามารถคลิกขวาที่ไอคอนดังกล่าวแล้วเลือก 'Connect' เพื่อเชื่อมต่อการ์ดเครือข่ายเสมือนได้ทันที"
+      },
+      {
+        id: 46,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "นักศึกษาสร้างเครื่องเสมือนใหม่และตั้งค่า CD/DVD (SATA) ดังภาพจำลองหน้าต่าง Virtual Machine Settings ด้านล่าง แต่เมื่อกด Power On เครื่องเสมือนกลับขึ้นข้อความ 'Operating System not found' และไม่ยอมบูตจากไฟล์ ISO สาเหตุเกิดจากจุดใด?",
+        svg: `<svg viewBox="0 0 620 230" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="600" height="210" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="10" y="10" width="600" height="32" rx="10" fill="#334155"/>
+          <text x="24" y="31" fill="#ffffff" font-size="13" font-family="sans-serif" font-weight="bold">Virtual Machine Settings - Hardware</text>
+          <!-- Left Device List -->
+          <rect x="22" y="54" width="185" height="150" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="34" y="76" fill="#334155" font-size="12">Memory : 4 GB</text>
+          <text x="34" y="98" fill="#334155" font-size="12">Processors : 2</text>
+          <text x="34" y="120" fill="#334155" font-size="12">Hard Disk (NVMe) : 60 GB</text>
+          <rect x="26" y="129" width="177" height="24" rx="4" fill="#dbeafe"/>
+          <text x="34" y="145" fill="#1d4ed8" font-size="12" font-weight="bold">CD/DVD (SATA) : Using ISO</text>
+          <text x="34" y="168" fill="#334155" font-size="12">Network Adapter : NAT</text>
+          <text x="34" y="190" fill="#334155" font-size="12">Display : Auto detect</text>
+          <!-- Right Panel -->
+          <rect x="220" y="54" width="376" height="150" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="236" y="76" fill="#0f172a" font-size="12" font-weight="bold">Device Status</text>
+          <!-- Unchecked Checkbox -->
+          <rect x="236" y="88" width="14" height="14" rx="2" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+          <text x="258" y="100" fill="#b91c1c" font-size="12" font-weight="bold">Connect at power on (ไม่ได้ติ๊กถูก)</text>
+          <text x="236" y="128" fill="#0f172a" font-size="12" font-weight="bold">Connection</text>
+          <circle cx="243" cy="146" r="6" fill="#2563eb"/>
+          <text x="258" y="150" fill="#334155" font-size="12">Use ISO image file:</text>
+          <rect x="236" y="160" width="344" height="26" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="244" y="177" fill="#475569" font-size="11" font-family="monospace">D:\ISO\Windows11_24H2_x64.iso</text>
+        </svg>`,
+        options: [
+          "ขนาดหน่วยความจำหลัก 4 GB น้อยเกินไปจนไม่สามารถอ่านแผ่นซีดีจำลองได้",
+          "ไม่ได้ทำเครื่องหมายถูกหน้าตัวเลือก 'Connect at power on' ทำให้ไดรฟ์เสมือนไม่ถูกเชื่อมต่อขณะเปิดเครื่อง",
+          "ต้องเปลี่ยนโหมดการ์ดเครือข่ายจาก NAT เป็น Host-Only ก่อนจึงจะอ่านไฟล์ ISO ได้",
+          "ฮาร์ดดิสก์เสมือนแบบ NVMe ไม่รองรับการติดตั้งระบบปฏิบัติการจากไฟล์นามสกุล .iso",
+          "ต้องลดจำนวน Processors จาก 2 ให้เหลือ 1 คอร์ก่อนเริ่มกระบวนการติดตั้ง"
+        ],
+        answer: 1,
+        explanation: "แม้จะเลือกเส้นทางไฟล์ ISO ไว้แล้ว แต่หากช่อง 'Connect at power on' ในส่วน Device Status ไม่ได้ถูกเลือกไว้ ไดรฟ์ CD/DVD เสมือนจะอยู่ในสถานะตัดการเชื่อมต่อเมื่อเปิดเครื่อง ทำให้ระบบไม่สามารถบูตตัวติดตั้งจากไฟล์ ISO ได้"
+      },
+      {
+        id: 47,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "หากผู้ใช้งานต้องการให้เครื่องเสมือน (VM) ได้รับหมายเลข IP Address จากเราเตอร์ Wi-Fi หลักของบ้านหรือองค์กรโดยตรง และปรากฏตัวในเครือข่ายวงเดียวกับเครื่องคอมพิวเตอร์จริง (Host) เสมือนเป็นเครื่องคอมพิวเตอร์จริงอีกเครื่องหนึ่ง ควรตั้งค่า Network Adapter เป็นโหมดใด?",
+        options: [
+          "Bridged (`VMnet0`)",
+          "NAT (`VMnet8`)",
+          "Host-Only (`VMnet1`)",
+          "Loopback Internal (`VMnet99`)",
+          "Disconnected Mode"
+        ],
+        answer: 0,
+        explanation: "โหมด Bridged (`VMnet0`) จะเชื่อมต่อการ์ดเครือข่ายเสมือนของ VM เข้ากับการ์ดเครือข่ายทางกายภาพของ Host โดยตรง ทำให้ VM สามารถขอรับ IP จาก DHCP Server ภายนอกและสื่อสารกับอุปกรณ์อื่นใน LAN วงเดียวกันได้โดยตรง"
+      },
+      {
+        id: 48,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "ข้อใดอธิบายหลักการทำงานของเครือข่ายโหมด NAT (`VMnet8`) ใน VMware Workstation Pro 17 ได้ถูกต้องที่สุด?",
+        options: [
+          "ตัดขาดเครื่องเสมือนออกจากระบบเครือข่ายทั้งหมดโดยไม่สามารถรับส่งข้อมูลใด ๆ ได้เลย",
+          "แจกหมายเลข IP จริงจากผู้ให้บริการอินเทอร์เน็ต (ISP) ให้กับเครื่องเสมือนโดยตรง",
+          "อนุญาตให้เครื่องคอมพิวเตอร์ทุกเครื่องในร้านกาแฟเข้าถึงเว็บเซิร์ฟเวอร์ใน VM ได้ทันทีโดยไม่ต้องตั้งค่าเพิ่มเติม",
+          "ใช้เครื่อง Host เป็นตัวกลางแปลแอดเดรส ทำให้ VM ออกอินเทอร์เน็ตได้โดยแชร์ IP ของ Host แต่เครื่องภายนอกวง LAN มองไม่เห็น VM โดยตรง",
+          "บังคับให้เครื่องเสมือนสื่อสารได้เฉพาะกับเครื่อง Host เท่านั้นโดยไม่สามารถออกสู่อินเทอร์เน็ตได้"
+        ],
+        answer: 3,
+        explanation: "โหมด NAT (`VMnet8`) สร้างเครือข่ายส่วนตัวภายในและทำ Network Address Translation ผ่านเครื่อง Host ทำให้ VM ออกอินเทอร์เน็ตได้ทันทีโดยไม่เปลือง IP ของเครือข่ายภายนอก และช่วยปกป้อง VM จากการเข้าถึงโดยตรงจากภายนอก"
+      },
+      {
+        id: 49,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "นักวิจัยด้านความมั่นคงปลอดภัยไซเบอร์ต้องการวิเคราะห์พฤติกรรมของมัลแวร์เรียกค่าไถ่ (Ransomware) ภายในเครื่องเสมือน โดยต้องการให้เครื่อง Host สื่อสารส่งไฟล์ตัวอย่างเข้าสู่ VM ได้ แต่ต้องป้องกันไม่ให้มัลแวร์แพร่กระจายออกสู่อินเทอร์เน็ตหรือเครือข่ายองค์กรโดยเด็ดขาด ควรเลือกใช้โหมดเครือข่ายใด?",
+        options: [
+          "Bridged Mode (`VMnet0`) พร้อมเปิดฟังก์ชัน Replicate physical network connection state",
+          "NAT Mode (`VMnet8`) พร้อมเปิดใช้งาน DHCP และ Port Forwarding",
+          "Public Wi-Fi Direct Mode",
+          "Cloud Sync Bridge Mode",
+          "Host-Only Mode (`VMnet1`)"
+        ],
+        answer: 4,
+        explanation: "โหมด Host-Only (`VMnet1`) สร้างเครือข่ายแบบปิดเฉพาะระหว่างเครื่อง Host กับกลุ่มเครื่องเสมือนที่อยู่ใน VMnet1 เท่านั้น โดยไม่มีการเชื่อมต่อออกสู่เครือข่ายภายนอกหรืออินเทอร์เน็ต จึงปลอดภัยที่สุดสำหรับการวิเคราะห์มัลแวร์"
+      },
+      {
+        id: 50,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "อาจารย์ผู้สอนวิชาเครือข่ายคอมพิวเตอร์มอบหมายให้นักศึกษาสร้างเครื่องเสมือน Windows Server 2022 ทำหน้าที่เป็น DHCP Server แจก IP Address ให้กับเครื่องเสมือน Windows 11 Client ภายในเครื่องโน้ตบุ๊กของตนเอง โดยห้ามไม่ให้ DHCP Server เสมือนไปแจก IP รบกวนเครือข่าย Wi-Fi ของมหาวิทยาลัย จากภาพ Virtual Network Editor ด้านล่าง นักศึกษาควรเลือกเชื่อมต่อเครื่องเสมือนทั้งสองเข้ากับเครือข่ายใด?",
+        svg: `<svg viewBox="0 0 620 175" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="600" height="155" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="10" y="10" width="600" height="30" rx="10" fill="#1e293b"/>
+          <text x="24" y="30" fill="#ffffff" font-size="12" font-weight="bold">Virtual Network Editor - VMware Workstation 17</text>
+          <!-- Table Header -->
+          <rect x="22" y="48" width="576" height="24" fill="#e2e8f0"/>
+          <text x="32" y="64" fill="#0f172a" font-size="11" font-weight="bold">Name</text>
+          <text x="120" y="64" fill="#0f172a" font-size="11" font-weight="bold">Type</text>
+          <text x="235" y="64" fill="#0f172a" font-size="11" font-weight="bold">External Connection</text>
+          <text x="395" y="64" fill="#0f172a" font-size="11" font-weight="bold">Host Connection</text>
+          <text x="505" y="64" fill="#0f172a" font-size="11" font-weight="bold">Subnet Address</text>
+          <!-- Row 1: VMnet0 -->
+          <line x1="22" y1="96" x2="598" y2="96" stroke="#cbd5e1"/>
+          <text x="32" y="88" fill="#334155" font-size="11" font-weight="bold">VMnet0</text>
+          <text x="120" y="88" fill="#334155" font-size="11">Bridged</text>
+          <text x="235" y="88" fill="#334155" font-size="11">Auto-bridging (Wi-Fi)</text>
+          <text x="395" y="88" fill="#334155" font-size="11">Connected</text>
+          <text x="505" y="88" fill="#64748b" font-size="11">-</text>
+          <!-- Row 2: VMnet1 -->
+          <line x1="22" y1="120" x2="598" y2="120" stroke="#cbd5e1"/>
+          <text x="32" y="112" fill="#0369a1" font-size="11" font-weight="bold">VMnet1</text>
+          <text x="120" y="112" fill="#0369a1" font-size="11">Host-only</text>
+          <text x="235" y="112" fill="#64748b" font-size="11">-</text>
+          <text x="395" y="112" fill="#334155" font-size="11">Connected</text>
+          <text x="505" y="112" fill="#334155" font-size="11" font-family="monospace">192.168.150.0</text>
+          <!-- Row 3: VMnet8 -->
+          <text x="32" y="136" fill="#334155" font-size="11" font-weight="bold">VMnet8</text>
+          <text x="120" y="136" fill="#334155" font-size="11">NAT</text>
+          <text x="235" y="136" fill="#334155" font-size="11">NAT</text>
+          <text x="395" y="136" fill="#334155" font-size="11">Connected</text>
+          <text x="505" y="136" fill="#334155" font-size="11" font-family="monospace">192.168.232.0</text>
+        </svg>`,
+        options: [
+          "เชื่อมต่อทั้งสองเครื่องเข้ากับ `VMnet0 (Bridged)` เพื่อใช้เราเตอร์ของมหาวิทยาลัยช่วยส่งต่อแพ็กเก็ต",
+          "เชื่อมต่อทั้งสองเครื่องเข้ากับ `VMnet1 (Host-only)` และปิดบริการ Local DHCP ของ VMware เพื่อไม่ให้ชนกับ Wi-Fi มหาวิทยาลัย",
+          "เชื่อมต่อ Windows Server กับ `VMnet0` และเชื่อมต่อ Windows 11 Client กับ `VMnet8`",
+          "ถอดการ์ดเครือข่าย (Remove Network Adapter) ออกจากทั้งสองเครื่องแล้วใช้สาย USB เชื่อมแทน",
+          "ตั้งค่าให้เครื่อง Host ทำหน้าที่เป็น Bridged Router เชื่อมต่อระหว่าง VMnet0 และ Wi-Fi"
+        ],
+        answer: 1,
+        explanation: "การทำ Lab จำลอง DHCP Server หากใช้ `VMnet0 (Bridged)` จะทำให้ Rogue DHCP แจก IP ออกไปรบกวนเครือข่ายจริงของมหาวิทยาลัยทันที จึงต้องใช้ `VMnet1 (Host-only)` ซึ่งเป็นเครือข่ายปิดภายในเครื่องตนเอง"
+      },
+      {
+        id: 51,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "เมื่อผู้ใช้งานสร้าง Snapshot ของเครื่องเสมือนใน VMware Workstation Pro 17 กลไกการทำงานเบื้องหลังของไฟล์ฮาร์ดดิสก์เสมือน (`.vmdk`) จะเปลี่ยนแปลงอย่างไร?",
+        options: [
+          "โปรแกรมจะคัดลอกไฟล์ `.vmdk` ขนาด 60 GB ซ้ำขึ้นมาอีกไฟล์หนึ่งเต็มจำนวนทุกครั้งที่กดถ่าย Snapshot",
+          "ระบบจะล็อกฮาร์ดดิสก์เสมือนไม่ให้ผู้ใช้งานบันทึกหรือแก้ไขไฟล์ใด ๆ ใน Guest OS ได้อีกต่อไป",
+          "ข้อมูลทั้งหมดในฮาร์ดดิสก์เสมือนจะถูกอัปโหลดไปเก็บบนเซิร์ฟเวอร์ของ VMware ในต่างประเทศ",
+          "ไฟล์ `.vmdk` เดิมจะเปลี่ยนเป็นโหมดอ่านอย่างเดียว (Read-Only) และระบบจะสร้างไฟล์ส่วนต่าง (Delta Disk) ขึ้นมาบันทึกการเปลี่ยนแปลงใหม่",
+          "ระบบจะลบไฟล์ระบบปฏิบัติการเก่าทิ้งและติดตั้งระบบปฏิบัติการเวอร์ชันใหม่ให้อัตโนมัติ"
+        ],
+        answer: 3,
+        explanation: "เมื่อถ่าย Snapshot ระบบจะหยุดการเขียนลงไฟล์ดิสก์หลัก (Base Disk) ให้เป็นแบบ Read-Only และสร้างไฟล์ Child/Delta Disk (`-000001.vmdk`) ขึ้นมาบันทึกเฉพาะบล็อกข้อมูลที่เปลี่ยนแปลงใหม่ ทำให้สร้าง Snapshot ได้รวดเร็วและประหยัดพื้นที่"
+      },
+      {
+        id: 52,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "ข้อใดเปรียบเทียบความแตกต่างระหว่างการโคลนเครื่องเสมือนแบบ `Full Clone` และ `Linked Clone` ได้ถูกต้องที่สุด?",
+        options: [
+          "Full Clone เป็นสำเนาอิสระสมบูรณ์ที่ไม่ต้องพึ่งพาเครื่องต้นแบบ ส่วน Linked Clone ใช้พื้นที่น้อยและสร้างเร็วแต่ต้องพึ่งพาดิสก์ของเครื่องต้นแบบตลอดเวลา",
+          "Full Clone สร้างได้เฉพาะตอนเครื่องต้นแบบกำลังเปิดทำงาน ส่วน Linked Clone สร้างได้เฉพาะตอนปิดเครื่อง",
+          "Full Clone ใช้พื้นที่ดิสก์น้อยกว่า Linked Clone ประมาณ 90% และไม่สามารถย้ายไปเปิดบนเครื่องคอมพิวเตอร์อื่นได้",
+          "Linked Clone มีประสิทธิภาพความเร็วในการอ่านเขียนดิสก์สูงกว่า Full Clone ถึง 5 เท่า",
+          "Full Clone ไม่สามารถเปลี่ยนชื่อเครื่องหรือค่า MAC Address ได้ ส่วน Linked Clone เปลี่ยนได้ทั้งหมด"
+        ],
+        answer: 0,
+        explanation: "Full Clone คัดลอกไฟล์ทั้งหมดเป็นเครื่องเสมือนอิสระ 100% สามารถนำไปเปิดบนเครื่องอื่นได้โดยไม่ขึ้นกับต้นฉบับ ส่วน Linked Clone อ้างอิงไฟล์ดิสก์จาก Parent VM จึงสร้างได้ในไม่กี่วินาทีและประหยัดพื้นที่ แต่หากลบ Parent VM เครื่องลูกจะทำงานไม่ได้"
+      },
+      {
+        id: 53,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "หลังจากติดตั้งระบบปฏิบัติการ Windows 11 หรือ Ubuntu Desktop บน VMware Workstation Pro 17 เสร็จสิ้น เหตุใดจึงแนะนำให้ติดตั้งชุดซอฟต์แวร์ **VMware Tools** เพิ่มเติมทันที?",
+        options: [
+          "เพื่อใช้สำหรับแคร็กคีย์ลิขสิทธิ์ของระบบปฏิบัติการให้ใช้งานได้ฟรีตลอดชีพ",
+          "เพื่อให้หน้าจอปรับความละเอียดอัตโนมัติตามขนาดหน้าต่าง สามารถลากวางไฟล์ (Drag & Drop) และคัดลอกข้อความข้ามระหว่าง Host กับ Guest ได้",
+          "เพื่อเปลี่ยนซีพียูของเครื่องคอมพิวเตอร์จริงจาก Intel ให้กลายเป็น AMD",
+          "เพื่อเปิดใช้งานระบบขุดเหรียญคริปโตเคอร์เรนซีเบื้องหลังขณะเปิดเครื่องเสมือน",
+          "เพื่อยกเลิกการใช้การ์ดเครือข่ายและบังคับให้เชื่อมต่อผ่านบลูทูธเท่านั้น"
+        ],
+        answer: 1,
+        explanation: "VMware Tools เป็นชุดไดรเวอร์และยูทิลิตี้สำคัญที่ช่วยเพิ่มประสิทธิภาพกราฟิกและการเคลื่อนที่ของเมาส์ ทำให้ปรับความละเอียดจออัตโนมัติ (Autofit Guest) รวมถึงรองรับ Copy/Paste, Drag & Drop และ Shared Folders ระหว่าง Host และ Guest"
+      },
+      {
+        id: 54,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "หากผู้ใช้งานต้องการแลกเปลี่ยนไฟล์ขนาดใหญ่ระหว่างเครื่อง Host กับเครื่อง Guest อย่างรวดเร็วโดยไม่ต้องอาศัยการตั้งค่าเครือข่ายหรือใช้แฟลชไดรฟ์เสมือน ควรเปิดใช้งานฟีเจอร์ใดในแท็บ Options ของ Virtual Machine Settings?",
+        options: [
+          "Autoprotect Snapshots",
+          "VNC Connections",
+          "Appliance View",
+          "Unity Window Border",
+          "Shared Folders (Always enabled)"
+        ],
+        answer: 4,
+        explanation: "ฟีเจอร์ Shared Folders (ในแท็บ Options > Shared Folders) เมื่อติดตั้ง VMware Tools แล้ว จะสามารถแมปโฟลเดอร์จากเครื่อง Host เข้าไปปรากฏเป็นไดรฟ์เครือข่าย (`\\vmware-host\Shared Folders`) ใน Guest OS ได้ทันทีโดยไม่ขึ้นกับโหมดเครือข่าย"
+      },
+      {
+        id: 55,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "ในกรณีที่เครื่องเสมือนมีระบบปฏิบัติการติดตั้งอยู่แล้วในฮาร์ดดิสก์เสมือน แต่ผู้ใช้ต้องการสั่งให้เครื่องบูตเข้าสู่แผ่นติดตั้ง ISO ใหม่เพื่อซ่อมแซมระบบหรือติดตั้งใหม่ ควรใช้คำสั่งใดในเมนู `VM > Power` เพื่อเข้าไปตั้งค่า Boot Order ในหน้าจอ BIOS/UEFI?",
+        options: [
+          "`Send Ctrl+Alt+Del`",
+          "`Pause`",
+          "`Power On to Firmware`",
+          "`Suspend`",
+          "`Shut Down Guest`"
+        ],
+        answer: 2,
+        explanation: "เนื่องจากเครื่องเสมือนบูตผ่านหน้าจอ POST เร็วมากจนกดปุ่ม F2 หรือ Esc ไม่ทัน VMware Workstation 17 จึงมีคำสั่ง `VM > Power > Power On to Firmware` เพื่อสั่งเปิดเครื่องและเข้าสู่หน้าจอตั้งค่า BIOS/UEFI โดยตรงทันที"
+      },
+      {
+        id: 56,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "นักศึกษาได้ขยายขนาดพื้นที่ Virtual Hard Disk จากเดิม 40 GB เป็น 80 GB ผ่านเมนู `Hard Disk > Expand` ใน VMware Workstation 17 เรียบร้อยแล้ว แต่เมื่อเปิดเข้า Windows 11 กลับพบว่าไดรฟ์ C: ยังคงมีขนาด 40 GB เท่าเดิม ขั้นตอนใดที่นักศึกษาต้องทำต่อภายใน Guest OS?",
+        options: [
+          "กดปุ่ม Reset เครื่องเสมือนติดต่อกัน 3 ครั้งเพื่อให้ Windows มองเห็นพื้นที่ใหม่",
+          "ลบไฟล์ในโฟลเดอร์ System32 ออกครึ่งหนึ่งเพื่อให้พื้นที่ว่างแสดงผล",
+          "เปลี่ยนโหมดการ์ดเครือข่ายเป็น Bridged แล้วรีสตาร์ตเราเตอร์",
+          "เปิดเครื่องมือ Disk Management ใน Guest OS แล้วสั่ง Extend Volume เพื่อรวมพื้นที่ Unallocated 40 GB เข้ากับไดรฟ์ C:",
+          "ถอนการติดตั้ง VMware Tools ออกแล้วติดตั้งใหม่"
+        ],
+        answer: 3,
+        explanation: "คำสั่ง Expand ใน VMware เป็นเพียงการขยายขนาดความจุทางกายภาพของดิสก์เสมือน พื้นที่ที่เพิ่มมาจะอยู่ในสถานะ 'Unallocated Space' ผู้ใช้ต้องเข้าไปจัดการพาร์ทิชันใน Disk Management ของ Guest OS เพื่อขยาย (Extend Volume) ให้ไดรฟ์หลัก"
+      },
+      {
+        id: 57,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "ฟีเจอร์ด้านความปลอดภัยใดใน VMware Workstation Pro 17.0.0 ที่จำเป็นอย่างยิ่งสำหรับการติดตั้งระบบปฏิบัติการ **Windows 11** ให้ผ่านเกณฑ์ตรวจสอบฮาร์ดแวร์ขั้นต่ำของ Microsoft โดยไม่ต้องดัดแปลงไฟล์ติดตั้ง?",
+        options: [
+          "การเปิดใช้งานการเข้ารหัสเครื่องเสมือน (Encrypt VM) ควบคู่กับการเพิ่มอุปกรณ์ Virtual Trusted Platform Module (vTPM 2.0)",
+          "การเปิดใช้งานพอร์ต Floppy Disk Drive และ Parallel Port (LPT1)",
+          "การลดขนาดหน่วยความจำหลักให้เหลือ 1 GB และเปลี่ยนเฟิร์มแวร์เป็น Legacy BIOS",
+          "การปิดการทำงานของ Virtualization Engine (Intel VT-x / AMD-V) ทั้งหมด",
+          "การเปิดใช้งานโหมด Unity และแชร์เครื่องพิมพ์ผ่านพอร์ต Serial"
+        ],
+        answer: 0,
+        explanation: "Windows 11 กำหนดให้เครื่องต้องมีชิปความปลอดภัย TPM 2.0 และเปิดใช้งาน UEFI Secure Boot ใน VMware Workstation Pro 17 ผู้ใช้จึงต้องทำการเข้ารหัสเครื่องเสมือน (Encrypt) ก่อนจึงจะสามารถเพิ่มอุปกรณ์ Virtual TPM (vTPM) เข้าไปได้"
+      },
+      {
+        id: 58,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "จากภาพจำลองหน้าต่าง Add Hardware Wizard ใน VMware Workstation Pro 17 ด้านล่าง หากผู้ใช้กดปุ่ม Add เพื่อเพิ่มอุปกรณ์ Trusted Platform Module แต่พบว่าปุ่มดังกล่าวเป็นสีเทาไม่สามารถกดเพิ่มได้ ผู้ใช้ต้องกลับไปตั้งค่าใดในแท็บ `Options > Access Control` ก่อน?",
+        svg: `<svg viewBox="0 0 580 215" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="560" height="195" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="10" y="10" width="560" height="32" rx="10" fill="#1e293b"/>
+          <text x="24" y="31" fill="#ffffff" font-size="13" font-weight="bold">Add Hardware Wizard - VMware Workstation 17</text>
+          <text x="24" y="60" fill="#334155" font-size="12" font-weight="bold">Hardware types:</text>
+          <rect x="24" y="70" width="230" height="120" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="36" y="90" fill="#334155" font-size="12">Hard Disk</text>
+          <text x="36" y="110" fill="#334155" font-size="12">Network Adapter</text>
+          <text x="36" y="130" fill="#334155" font-size="12">USB Controller</text>
+          <text x="36" y="150" fill="#334155" font-size="12">Sound Card</text>
+          <rect x="28" y="159" width="222" height="24" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+          <text x="36" y="175" fill="#b45309" font-size="12" font-weight="bold">Trusted Platform Module</text>
+          <!-- Description Box -->
+          <rect x="270" y="70" width="284" height="120" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="284" y="92" fill="#0f172a" font-size="12" font-weight="bold">Trusted Platform Module (vTPM)</text>
+          <text x="284" y="114" fill="#475569" font-size="11">Adds a virtual TPM 2.0 device to this VM.</text>
+          <text x="284" y="132" fill="#b91c1c" font-size="11" font-weight="bold">Requirement: VM must be encrypted first.</text>
+          <rect x="284" y="150" width="90" height="26" rx="4" fill="#cbd5e1"/>
+          <text x="329" y="167" fill="#64748b" font-size="11" text-anchor="middle" font-weight="bold">Finish (Disabled)</text>
+        </svg>`,
+        options: [
+          "ตั้งค่า Shared Folders เป็น Always enabled",
+          "เปิดใช้งาน VNC Connections และกำหนดหมายเลขพอร์ต 5900",
+          "เปลี่ยน Guest OS Version ให้เป็น MS-DOS 6.22",
+          "เปิดใช้งาน Unity Mode และซ่อนแถบเมนูด้านบน",
+          "กดปุ่ม Encrypt เพื่อตั้งรหัสผ่านเข้ารหัสเครื่องเสมือน (VM Encryption) เสียก่อน"
+        ],
+        answer: 4,
+        explanation: "เพื่อความปลอดภัยของคีย์เข้ารหัสภายในชิป vTPM 2.0 โปรแกรม VMware Workstation Pro 17 บังคับให้ผู้ใช้ต้องเปิดใช้งาน VM Encryption (ในแท็บ Options > Access Control > Encrypt) ก่อนจึงจะสามารถเพิ่มอุปกรณ์ Trusted Platform Module ได้"
+      },
+      {
+        id: 59,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "หากนักศึกษาต้องการจำลองการทำงานแบบ **Nested Virtualization** (เช่น ติดตั้ง VMware หรือ Docker/WSL2 ซ้อนเข้าไปภายในเครื่องเสมือน Windows 11 อีกชั้นหนึ่ง) ต้องเปิดใช้งานตัวเลือกใดในการตั้งค่า `Processors` ของ VMware Workstation 17?",
+        options: [
+          "`Disable acceleration for binary translation`",
+          "`Limit CPU execution time to 50%`",
+          "`Virtualize Intel VT-x/EPT or AMD-V/RVI`",
+          "`Enable 3D Graphics Acceleration`",
+          "`Replicate physical network connection state`"
+        ],
+        answer: 2,
+        explanation: "การทำ Nested Virtualization จำเป็นต้องส่งผ่านชุดคำสั่งการจำลองฮาร์ดแวร์จากซีพียูจริงเข้าสู่ Guest OS โดยตรง ซึ่งทำได้ด้วยการทำเครื่องหมายถูกหน้าตัวเลือก `Virtualize Intel VT-x/EPT or AMD-V/RVI` ในหน้าตั้งค่า Processors"
+      },
+      {
+        id: 60,
+        section: "ส่วนที่ 3: การใช้งาน VMware Workstation Pro 17 (Build 20800274)",
+        question: "พิจารณาแผนผังลำดับขั้นของ Snapshot ในหน้าต่าง Snapshot Manager ด้านล่าง ขณะนี้ตำแหน่งปัจจุบันอยู่ที่ 'You Are Here' (หลังจุด Testing Firewall) หากผู้ใช้งานคลิกเลือกที่จุด **'Clean Install'** แล้วกดปุ่ม **'Go To'** จะเกิดผลลัพธ์อย่างไร?",
+        svg: `<svg viewBox="0 0 600 185" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="580" height="165" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="10" y="10" width="580" height="30" rx="10" fill="#1e293b"/>
+          <text x="24" y="30" fill="#ffffff" font-size="12" font-weight="bold">Snapshot Manager - Windows 11 Lab</text>
+          <!-- Tree Nodes -->
+          <line x1="80" y1="95" x2="500" y2="95" stroke="#94a3b8" stroke-width="3"/>
+          <!-- Node 1: Clean Install -->
+          <circle cx="80" cy="95" r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+          <text x="80" y="68" fill="#1d4ed8" font-size="11" text-anchor="middle" font-weight="bold">Clean Install</text>
+          <text x="80" y="125" fill="#64748b" font-size="10" text-anchor="middle">10:00 น.</text>
+          <!-- Node 2: Installed Office -->
+          <circle cx="220" cy="95" r="14" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+          <text x="220" y="68" fill="#334155" font-size="11" text-anchor="middle" font-weight="bold">Installed Office</text>
+          <text x="220" y="125" fill="#64748b" font-size="10" text-anchor="middle">11:15 น.</text>
+          <!-- Node 3: Testing Firewall -->
+          <circle cx="360" cy="95" r="14" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+          <text x="360" y="68" fill="#334155" font-size="11" text-anchor="middle" font-weight="bold">Testing Firewall</text>
+          <text x="360" y="125" fill="#64748b" font-size="10" text-anchor="middle">13:30 น.</text>
+          <!-- Node 4: You Are Here -->
+          <rect x="445" y="79" width="110" height="32" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <text x="500" y="99" fill="#15803d" font-size="11" text-anchor="middle" font-weight="bold">You Are Here</text>
+        </svg>`,
+        options: [
+          "โปรแกรมจะลบ Snapshot ชื่อ 'Installed Office' และ 'Testing Firewall' ทิ้งถาวรทันทีโดยไม่ถามยืนยัน",
+          "เครื่องเสมือนจะย้อนสถานะกลับไปยังจุด 'Clean Install' โดยการเปลี่ยนแปลงหลังจุดนั้นในสถานะปัจจุบันจะถูกยกเลิก แต่ Snapshot อื่นในต้นไม้ยังคงอยู่",
+          "โปรแกรมจะรวมไฟล์ทั้งหมดเข้าด้วยกันแล้วปิดเครื่องคอมพิวเตอร์จริง (Host) อัตโนมัติ",
+          "เครื่องเสมือนจะสร้างสำเนา Full Clone ขึ้นมาใหม่อีก 3 เครื่องตามจำนวนจุดในแผนผัง",
+          "ระบบจะล็อกไม่ให้ย้อนกลับไปอดีตเพราะสถานะ 'You Are Here' อยู่ไกลเกินกว่า 2 ขั้น"
+        ],
+        answer: 1,
+        explanation: "การกด 'Go To' ที่จุด 'Clean Install' จะย้ายตัวชี้ 'You Are Here' กลับไปเริ่มต้นทำงานต่อจากสถานะ 'Clean Install' ทันที โดยข้อมูลที่ทำค้างไว้หลังจุดนั้นจะหายไป แต่กิ่ง Snapshot เดิม ('Installed Office' และ 'Testing Firewall') ยังคงถูกเก็บไว้ในต้นไม้เผื่อสลับกลับมาได้"
+      }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    let currentIdx = 0;
+    let examMode = "practice"; // "practice" or "exam"
+    let examineeName = "";
+    let userAnswers = new Array(examData.length).fill(null);
+
+    // ==================== UTILITY FUNCTIONS ====================
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-msg");
+      toastMsg.textContent = message;
+      toast.classList.remove("hidden");
+      setTimeout(() => {
+        toast.classList.remove("translate-y-4", "opacity-0");
+      }, 10);
+      setTimeout(() => {
+        toast.classList.add("translate-y-4", "opacity-0");
+        setTimeout(() => toast.classList.add("hidden"), 300);
+      }, 3000);
+    }
+
+    function copyShareLink() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => showToast("คัดลอกลิงก์แชร์ข้อสอบเรียบร้อยแล้ว!"))
+          .catch(() => fallbackCopyText(url));
+      } else {
+        fallbackCopyText(url);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand("copy");
+        showToast("คัดลอกลิงก์แชร์ข้อสอบเรียบร้อยแล้ว!");
+      } catch (err) {
+        showToast("ไม่สามารถคัดลอกอัตโนมัติ กรุณาคัดลอก URL จากแถบด้านบน");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // ==================== START EXAM ====================
+    function startExam() {
+      const nameInput = document.getElementById("examinee-name").value.trim();
+      examineeName = nameInput || "ผู้เข้าสอบทั่วไป";
+      const selectedMode = document.querySelector('input[name="exam-mode"]:checked').value;
+      examMode = selectedMode;
+
+      userAnswers = new Array(examData.length).fill(null);
+      currentIdx = 0;
+
+      document.getElementById("display-name").textContent = examineeName;
+      const badge = document.getElementById("display-mode-badge");
+      const legendPractice = document.getElementById("legend-practice-extra");
+      const legendAnswered = document.getElementById("legend-answered");
+
+      if (examMode === "practice") {
+        badge.textContent = "โหมดฝึกฝน (เฉลยทันที)";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700";
+        legendPractice.classList.remove("hidden");
+        legendAnswered.textContent = "ตอบแล้ว (ดูสีถูก/ผิด)";
+      } else {
+        badge.textContent = "โหมดสอบจริง (ส่งตรวจตอนท้าย)";
+        badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700";
+        legendPractice.classList.add("hidden");
+        legendAnswered.textContent = "ตอบแล้ว";
+      }
+
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("exam-screen").classList.remove("hidden");
+
+      buildPalette();
+      renderQuestion();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== RENDER QUESTION & PALETTE ====================
+    function renderQuestion() {
+      const q = examData[currentIdx];
+      document.getElementById("q-category").textContent = q.section;
+      document.getElementById("q-number-label").textContent = `ข้อที่ ${q.id} จาก ${examData.length}`;
+      document.getElementById("q-text").textContent = `${q.id}. ${q.question}`;
+
+      // Handle SVG
+      const svgWrapper = document.getElementById("q-svg-wrapper");
+      const svgContent = document.getElementById("q-svg-content");
+      if (q.svg) {
+        svgContent.innerHTML = q.svg;
+        svgWrapper.classList.remove("hidden");
+      } else {
+        svgContent.innerHTML = "";
+        svgWrapper.classList.add("hidden");
+      }
+
+      // Render Options
+      const choicesContainer = document.getElementById("choices-container");
+      choicesContainer.innerHTML = "";
+      const selected = userAnswers[currentIdx];
+      const isPracticeAnswered = examMode === "practice" && selected !== null;
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isPracticeAnswered;
+
+        let baseStyle = "w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ";
+        let badgeStyle = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ";
+
+        if (isPracticeAnswered) {
+          if (idx === q.answer) {
+            baseStyle += "border-emerald-500 bg-emerald-50/80 text-emerald-950";
+            badgeStyle += "bg-emerald-600 text-white";
+          } else if (idx === selected && selected !== q.answer) {
+            baseStyle += "border-rose-500 bg-rose-50/80 text-rose-950";
+            badgeStyle += "bg-rose-600 text-white";
+          } else {
+            baseStyle += "border-slate-200 bg-white text-slate-500 opacity-75";
+            badgeStyle += "bg-slate-100 text-slate-500";
+          }
+        } else {
+          if (idx === selected) {
+            baseStyle += "border-indigo-600 bg-indigo-50/70 text-indigo-950 shadow-sm";
+            badgeStyle += "bg-indigo-600 text-white";
+          } else {
+            baseStyle += "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50 text-slate-800";
+            badgeStyle += "bg-slate-100 text-slate-700";
+          }
+        }
+
+        btn.className = baseStyle;
+        btn.innerHTML = `
+          <span class="${badgeStyle}">${choiceLabels[idx]}</span>
+          <span class="text-sm sm:text-base leading-relaxed flex-1">${optText}</span>
+        `;
+
+        if (!isPracticeAnswered) {
+          btn.onclick = () => selectAnswer(idx);
+        }
+        choicesContainer.appendChild(btn);
+      });
+
+      // Practice Mode Immediate Feedback
+      const feedbackBox = document.getElementById("practice-feedback");
+      if (isPracticeAnswered) {
+        const isCorrect = selected === q.answer;
+        feedbackBox.classList.remove("hidden", "border-emerald-200", "bg-emerald-50", "border-rose-200", "bg-rose-50");
+        const header = document.getElementById("feedback-header");
+
+        if (isCorrect) {
+          feedbackBox.classList.add("border-emerald-200", "bg-emerald-50");
+          header.className = "flex items-center gap-2 font-bold text-sm mb-1.5 text-emerald-800";
+          header.innerHTML = `<span>✓ ยอดเยี่ยม! คุณตอบถูกต้อง (${choiceLabels[q.answer]})</span>`;
+        } else {
+          feedbackBox.classList.add("border-rose-200", "bg-rose-50");
+          header.className = "flex items-center gap-2 font-bold text-sm mb-1.5 text-rose-800";
+          header.innerHTML = `<span>✕ ตอบผิด — คำตอบที่ถูกต้องคือข้อ ${choiceLabels[q.answer]}</span>`;
+        }
+        document.getElementById("feedback-explanation").textContent = `คำอธิบาย: ${q.explanation}`;
+      } else {
+        feedbackBox.classList.add("hidden");
+      }
+
+      // Navigation button states
+      document.getElementById("btn-prev").disabled = currentIdx === 0;
+      const btnNext = document.getElementById("btn-next");
+      if (currentIdx === examData.length - 1) {
+        btnNext.textContent = "ส่งข้อสอบและดูผลคะแนน ✓";
+        btnNext.className = "px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition";
+        btnNext.onclick = requestSubmitExam;
+      } else {
+        btnNext.textContent = "ข้อถัดไป →";
+        btnNext.className = "px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition";
+        btnNext.onclick = nextQuestion;
+      }
+
+      updatePaletteHighlight();
+    }
+
+    function selectAnswer(choiceIndex) {
+      userAnswers[currentIdx] = choiceIndex;
+      updateProgress();
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIdx < examData.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      }
+    }
+
+    function jumpToQuestion(index) {
+      currentIdx = index;
+      renderQuestion();
+    }
+
+    function buildPalette() {
+      const palette = document.getElementById("question-palette");
+      palette.innerHTML = "";
+      examData.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `pal-btn-${idx}`;
+        btn.textContent = q.id;
+        btn.onclick = () => jumpToQuestion(idx);
+        palette.appendChild(btn);
+      });
+      updatePaletteHighlight();
+    }
+
+    function updatePaletteHighlight() {
+      examData.forEach((q, idx) => {
+        const btn = document.getElementById(`pal-btn-${idx}`);
+        if (!btn) return;
+        const ans = userAnswers[idx];
+        let cls = "h-9 rounded-lg text-xs font-bold transition flex items-center justify-center ";
+
+        if (ans === null) {
+          cls += "bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 ";
+        } else if (examMode === "practice") {
+          if (ans === q.answer) {
+            cls += "bg-emerald-500 text-white ";
+          } else {
+            cls += "bg-rose-500 text-white ";
+          }
+        } else {
+          cls += "bg-indigo-600 text-white ";
+        }
+
+        if (idx === currentIdx) {
+          cls += "ring-2 ring-offset-2 ring-slate-900 scale-105 ";
+        }
+        btn.className = cls;
+      });
+    }
+
+    function updateProgress() {
+      const answered = userAnswers.filter(a => a !== null).length;
+      document.getElementById("answered-count").textContent = answered;
+      const pct = Math.round((answered / examData.length) * 100);
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+    }
+
+    // ==================== SUBMIT & RESULTS ====================
+    function requestSubmitExam() {
+      const unanswered = userAnswers.filter(a => a === null).length;
+      const modalText = document.getElementById("confirm-modal-text");
+      if (unanswered > 0) {
+        modalText.innerHTML = `คุณยังมีข้อสอบที่ <strong class="text-rose-600">ยังไม่ได้ตอบจำนวน ${unanswered} ข้อ</strong> (จากทั้งหมด 60 ข้อ) ต้องการยืนยันการส่งข้อสอบทันทีหรือไม่?`;
+      } else {
+        modalText.textContent = "คุณทำข้อสอบครบทั้ง 60 ข้อแล้ว ต้องการยืนยันส่งข้อสอบและดูผลคะแนนรวมใช่หรือไม่?";
+      }
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirm-modal").classList.add("hidden");
+    }
+
+    function finalizeExam() {
+      closeConfirmModal();
+      document.getElementById("exam-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+
+      let totalCorrect = 0;
+      const sections = [
+        { title: "ส่วนที่ 1: บทที่ 1 ระบบคอมพิวเตอร์และ OS", range: [0, 19], correct: 0, total: 20, color: "indigo" },
+        { title: "ส่วนที่ 2: บทที่ 2 การจัดการเกี่ยวกับไฟล์", range: [20, 39], correct: 0, total: 20, color: "emerald" },
+        { title: "ส่วนที่ 3: VMware Workstation Pro 17", range: [40, 59], correct: 0, total: 20, color: "amber" }
+      ];
+
+      examData.forEach((q, idx) => {
+        const isCorrect = userAnswers[idx] === q.answer;
+        if (isCorrect) {
+          totalCorrect++;
+          if (idx <= 19) sections[0].correct++;
+          else if (idx <= 39) sections[1].correct++;
+          else sections[2].correct++;
+        }
+      });
+
+      const pct = ((totalCorrect / examData.length) * 100).toFixed(2);
+      document.getElementById("res-name").textContent = examineeName;
+      document.getElementById("res-total-score").textContent = totalCorrect;
+      document.getElementById("res-percent").textContent = `คิดเป็นร้อยละ ${pct}%`;
+
+      let gradeText = "";
+      if (totalCorrect >= 50) gradeText = "ระดับดีเยี่ยม (Excellent) — มีความเข้าใจเชิงลึกครบถ้วนทั้งทฤษฎีและปฏิบัติ";
+      else if (totalCorrect >= 42) gradeText = "ระดับดี (Good) — ผ่านเกณฑ์มาตรฐานและสามารถประยุกต์ใช้งานได้";
+      else if (totalCorrect >= 30) gradeText = "ระดับพอใช้ (Fair) — ผ่านเกณฑ์ขั้นต่ำ ควรทบทวนหัวข้อที่ผิดเพิ่มเติม";
+      else gradeText = "ควรปรับปรุง (Needs Review) — แนะนำให้ทบทวนเนื้อหาบทเรียนและทดลองฝึกฝนอีกครั้ง";
+      document.getElementById("res-grade-msg").textContent = gradeText;
+
+      // Render Category Cards
+      const breakdownContainer = document.getElementById("category-breakdown");
+      breakdownContainer.innerHTML = "";
+      sections.forEach(sec => {
+        const secPct = Math.round((sec.correct / sec.total) * 100);
+        const barColor = sec.color === "indigo" ? "bg-indigo-600" : sec.color === "emerald" ? "bg-emerald-600" : "bg-amber-500";
+        breakdownContainer.innerHTML += `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-600 mb-1">${sec.title}</div>
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-2xl font-extrabold text-slate-900">${sec.correct} <span class="text-sm font-medium text-slate-500">/ ${sec.total}</span></span>
+              <span class="text-xs font-bold text-slate-700">${secPct}%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2">
+              <div class="${barColor} h-2 rounded-full" style="width: ${secPct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      filterReview("all");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function filterReview(filterType) {
+      // Update active button style
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === filterType) {
+          btn.className = "filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white";
+        } else {
+          btn.className = "filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+
+      const list = document.getElementById("review-list");
+      list.innerHTML = "";
+
+      examData.forEach((q, idx) => {
+        const ans = userAnswers[idx];
+        const isUnanswered = ans === null;
+        const isCorrect = ans === q.answer;
+
+        if (filterType === "correct" && !isCorrect) return;
+        if (filterType === "wrong" && (isCorrect || isUnanswered)) return;
+        if (filterType === "unanswered" && !isUnanswered) return;
+
+        let statusBadge = "";
+        let cardBorder = "";
+        if (isUnanswered) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-700">ไม่ได้ตอบ</span>`;
+          cardBorder = "border-slate-200";
+        } else if (isCorrect) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700">✓ ตอบถูก</span>`;
+          cardBorder = "border-emerald-200 bg-emerald-50/20";
+        } else {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-700">✕ ตอบผิด</span>`;
+          cardBorder = "border-rose-200 bg-rose-50/20";
+        }
+
+        const userChoiceText = isUnanswered
+          ? `<span class="text-slate-500 italic">ไม่ได้เลือกคำตอบ</span>`
+          : `<span class="${isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}">${choiceLabels[ans]} ${q.options[ans]}</span>`;
+
+        const correctChoiceText = `<span class="text-emerald-700 font-bold">${choiceLabels[q.answer]} ${q.options[q.answer]}</span>`;
+
+        list.innerHTML += `
+          <div class="p-5 rounded-xl border ${cardBorder}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-slate-500">${q.section}</span>
+              ${statusBadge}
+            </div>
+            <h4 class="font-bold text-slate-900 text-sm sm:text-base mb-3">${q.id}. ${q.question}</h4>
+            ${q.svg ? `<div class="mb-4 p-3 rounded-lg bg-slate-900/5 border border-slate-200 svg-container">${q.svg}</div>` : ""}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm mb-3 bg-white p-3 rounded-lg border border-slate-100">
+              <div><span class="text-slate-500 font-medium">คำตอบของคุณ:</span> ${userChoiceText}</div>
+              <div><span class="text-slate-500 font-medium">เฉลยที่ถูกต้อง:</span> ${correctChoiceText}</div>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200/70">
+              <strong class="text-indigo-700">คำอธิบายวิชาการ:</strong> ${q.explanation}
+            </div>
+          </div>
+        `;
+      });
+
+      if (list.innerHTML === "") {
+        list.innerHTML = `<div class="text-center py-8 text-slate-500 text-sm">ไม่มีรายการข้อสอบในหมวดตัวกรองนี้</div>`;
+      }
+    }
+
+    function resetToStart() {
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("exam-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
